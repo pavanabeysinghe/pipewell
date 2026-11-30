@@ -22,10 +22,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack  # noqa: E402
 
 STEP = 3
-RELEASE = 2.0
+RELEASE = 1.8
 MAX_LOOP_END = 2.6     # seconds after onset
 MIN_LOOP = 0.35
-MADE_LOOP = (0.55, 1.0, 0.18)  # start after onset, length, crossfade (seconds)
+MADE_LOOP = (0.8, 1.0, 0.12)  # start after onset, shortest length, crossfade (seconds)
 
 
 def ffmpeg_bin():
@@ -123,13 +123,24 @@ def decode(path, wv):
 
 
 def made_loop(a, onset):
-    """A crossfaded loop early in the sustain, for pipes whose recorded loops come late."""
+    """A crossfaded loop early in the sustain, for pipes whose recorded loops come late. The end point
+    is chosen where the waveform best matches the start, so the crossfade is near inaudible."""
     start, length, fade = (int(x * pack.RATE) for x in MADE_LOOP)
     ls = onset + start
-    le = ls + length
     x = fade
-    if le > len(a) or ls - x < 0:
+    if ls - x < 0 or ls + length + int(0.4 * pack.RATE) > len(a):
         return None, a
+    mono = a.mean(axis=1)
+    ref = mono[ls - x:ls]
+    ref = ref - ref.mean()
+    best, le = -2.0, ls + length
+    # Try every end point in a 0.35 s window and keep the one whose lead-in looks most like the loop's.
+    for cand in range(ls + length, ls + length + int(0.35 * pack.RATE)):
+        w = mono[cand - x:cand]
+        w = w - w.mean()
+        c = float(np.dot(ref, w) / (np.linalg.norm(ref) * np.linalg.norm(w) + 1e-12))
+        if c > best:
+            best, le = c, cand
     a = a.copy()
     t = np.linspace(0, np.pi / 2, x, dtype='float32')[:, None]
     a[le - x:le] = a[le - x:le] * np.cos(t) + a[ls - x:ls] * np.sin(t)
@@ -187,7 +198,11 @@ def cents_off(note, key):
 def read_odf(path):
     cp = configparser.ConfigParser(strict=False, interpolation=None)
     cp.optionxform = str
-    text = open(path, 'rb').read().decode('utf-8-sig', errors='replace')
+    raw = open(path, 'rb').read()
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        text = raw.decode('cp1252', errors='replace')  # GrandOrgue ODFs are often Latin-1
     cp.read_string(text)
     return cp
 
@@ -215,7 +230,13 @@ def stops(cp, base):
                 pipes[key] = os.path.join(base, p.replace('\\', os.sep).lstrip('.' + os.sep))
         # Pipe stops only: skip action, stop and blower noises and single-sample effects.
         if len(pipes) >= 8 and not any('noise' in p.lower() for p in pipes.values()):
-            found.setdefault(name, {}).update(pipes)
+            # Stops share names across divisions (Gedakt 8' on three): keep them apart by folder,
+            # but merge the bass and treble halves of one stop, which share a folder.
+            folder = os.path.dirname(next(iter(pipes.values())))
+            key = name
+            while key in found and os.path.dirname(next(iter(found[key].values()))) != folder:
+                key = f'{name} ({os.path.basename(folder)})' if key == name else key + "'"
+            found.setdefault(key, {}).update(pipes)
     return found
 
 
