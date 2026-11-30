@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { findInstrument, allIds } from '../lib/instruments';
+import { findInstrument, allIds, SOURCES } from '../lib/instruments';
+import { onSamples, progress } from '../lib/samples';
 import { engine } from '../lib/engine';
 import { route } from '../lib/routing';
 import { DEMOS, schedule } from '../lib/demos';
@@ -133,6 +134,16 @@ export default function Player({ id }) {
     update();
     store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift });
   }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, inst, update]);
+
+  // Recorded stops: fetch the samples for whatever is drawn, and show how far loading has got.
+  const [loading, setLoading] = useState(null);
+  useEffect(() => {
+    const drawn = inst.divisions.flatMap((d) => d.stops).filter((x) => x.pack && on.has(x.id));
+    engine().preload(drawn);
+    const check = () => setLoading(drawn.length ? progress(drawn.map((x) => x.pack)) : null);
+    check();
+    return onSamples(check);
+  }, [inst, on]);
 
   useEffect(() => {
     document.title = `${inst.name} | Pipewell`;
@@ -314,6 +325,10 @@ export default function Player({ id }) {
         <div>
           <h1>{inst.name}</h1>
           <p>{inst.type} · {inst.place}</p>
+          {loading && loading.ready + loading.failed < loading.total && (
+            <p className="hint loading" role="status">Loading recorded sound: {loading.ready} of {loading.total} stops ready. Stops still loading play a synthesised stand-in.</p>
+          )}
+          {loading?.failed > 0 && <p className="hint" role="status">Some recordings could not load, so those stops are synthesised. Check your connection.</p>}
         </div>
         <div className="demos">
           {DEMOS.map((d) => (
@@ -459,6 +474,14 @@ export default function Player({ id }) {
           </ul>
         )}
       </section>
+
+      {inst.sources?.length > 0 && (
+        <p className="hint credits">
+          Recorded sound: {inst.sources.map((k, n) => (
+            <span key={k}>{n > 0 && '; '}<a href={SOURCES[k].url}>{SOURCES[k].name}</a> by {SOURCES[k].author}, <a href={SOURCES[k].licenceUrl}>{SOURCES[k].licence}</a></span>
+          ))}. <a href="/credits/">All credits</a>
+        </p>
+      )}
     </div>
   );
 }

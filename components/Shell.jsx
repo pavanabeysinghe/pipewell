@@ -42,12 +42,13 @@ export default function Shell({ children }) {
       <footer className="site">
         <div className="wrap">
           <div>
-            <p>Every sound is synthesised in this browser tab. Nothing is recorded or uploaded, and your stops and presets stay in this browser.</p>
+            <p>Every sound plays in this browser tab, from recordings of real instruments or synthesis. Nothing you play is recorded or uploaded, and your stops and presets stay in this browser.</p>
             <p className="credit" style={{ marginTop: 10 }}>Made by <a href={AUTHOR.url} rel="noopener" target="_blank">{AUTHOR.name}</a>, who also makes <a href={SISTER.url}>{SISTER.name}</a>.</p>
           </div>
           <nav className="foot-links" aria-label="Site">
             <Link href="/">Instruments</Link>
             <Link href="/support/">Support</Link>
+            <Link href="/credits/">Credits</Link>
             <span className="sep" />
             <a href={SISTER.url}>{SISTER.name}: clean up scanned PDFs</a>
             <a href={SHEET_MUSIC}>Sheet music reader</a>

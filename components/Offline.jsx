@@ -21,7 +21,7 @@ export default function Offline() {
     (async () => {
       const keys = await caches.keys();
       let saved = false;
-      for (const key of keys.filter((k) => k.startsWith('pipewell-'))) {
+      for (const key of keys.filter((k) => k.startsWith('pipewell-') && k !== 'pipewell-samples')) {
         if ((await (await caches.open(key)).keys()).length > 10) saved = true;
       }
       setState(saved ? 'saved' : 'ready');

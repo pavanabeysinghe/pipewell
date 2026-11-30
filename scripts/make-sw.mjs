@@ -34,13 +34,16 @@ walk(dir);
 
 const hash = createHash('sha256');
 const urls = [];
+const samples = []; // recorded instruments: cached separately, so a site update never downloads them again
 for (const file of files.sort()) {
   const path = '/' + relative(dir, file).replaceAll('\\', '/');
   if (path === '/sw.js' || path === '/_headers' || path === '/_redirects' || path.endsWith('.txt') || path.endsWith('.woff')) continue;
+  if (path.startsWith('/samples/')) { samples.push(path); continue; }
   hash.update(path).update(readFileSync(file));
   urls.push(path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : path);
 }
 const version = hash.digest('hex').slice(0, 12);
 const template = readFileSync(new URL('./sw-template.js', import.meta.url), 'utf8');
-writeFileSync(join(dir, 'sw.js'), template.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(urls)));
-console.log(`sw.js: ${urls.length} files, version ${version}`);
+writeFileSync(join(dir, 'sw.js'), template.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(urls))
+  .replace('__SAMPLES__', JSON.stringify(samples)));
+console.log(`sw.js: ${urls.length} files and ${samples.length} sample files, version ${version}`);
