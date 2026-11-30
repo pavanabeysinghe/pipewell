@@ -4,7 +4,7 @@ import { INSTRUMENTS, allIds } from '../lib/instruments.js';
 import { route } from '../lib/routing.js';
 import { DEMOS, schedule } from '../lib/demos.js';
 
-const organ = INSTRUMENTS[0];
+const organ = INSTRUMENTS.find((i) => i.id === 'timber-hall');
 const held = new Map([['great', new Set([60])]]);
 
 let r = route(organ, held, new Set(['g-principal', 's-oboe']), false);
@@ -41,3 +41,19 @@ for (const inst of INSTRUMENTS) {
   }
 }
 console.log('All checks passed.');
+
+// Recorded stops: every pack is listed in its set's index, and every source is credited.
+import { readFileSync } from 'node:fs';
+import { SOURCES } from '../lib/instruments.js';
+for (const inst of INSTRUMENTS) {
+  for (const k of inst.sources || []) assert.ok(SOURCES[k], `${inst.id}: no credit for ${k}`);
+  for (const stop of inst.divisions.flatMap((d) => d.stops)) {
+    for (const pack of [stop.pack, stop.below?.[1]].filter(Boolean)) {
+      const [set, rank] = pack.split('/');
+      let index;
+      try { index = JSON.parse(readFileSync(new URL(`../public/samples/${set}.json`, import.meta.url))); } catch { index = null; }
+      if (!index) { console.warn(`  (no samples built yet for ${set})`); continue; }
+      assert.ok(index.ranks[rank], `${inst.id}: ${pack} is not in ${set}.json`);
+    }
+  }
+}

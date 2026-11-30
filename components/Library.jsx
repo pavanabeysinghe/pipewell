@@ -18,8 +18,8 @@ export default function Library() {
       <section className="hero">
         <p className="overline">Free virtual instruments</p>
         <h1>Play pipe organs <em>in your browser</em>.</h1>
-        <p className="lede">Draw stops, couple manuals and play with the mouse, touch, your computer keys or a MIDI keyboard. Every sound is made in the browser, so it works offline too.</p>
-        <ul className="trust"><li>No sign-in</li><li>Works offline</li><li>MIDI keyboards</li></ul>
+        <p className="lede">Two Swedish church organs recorded pipe by pipe, a recorded grand piano, and synthesised instruments. Draw stops, couple manuals and play with the mouse, touch, your computer keys or a MIDI keyboard. Save them once and they work offline.</p>
+        <ul className="trust"><li>Recorded pipe organs</li><li>No sign-in</li><li>Works offline</li><li>MIDI keyboards</li></ul>
       </section>
 
       <header className="page-head">
