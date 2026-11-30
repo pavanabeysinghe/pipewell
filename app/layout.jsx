@@ -1,0 +1,34 @@
+import './site.css';
+import Register from '../components/Register';
+
+export const metadata = {
+  title: 'Pipewell: play pipe organs in your browser',
+  description: 'Play synthesised pipe organs, harpsichord, piano and synth in your browser. Free, no sign-in, works offline, MIDI keyboards supported.',
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/icons/icon.svg' }
+};
+export const viewport = {
+  width: 'device-width', initialScale: 1, viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FBF8F5' },
+    { media: '(prefers-color-scheme: dark)', color: '#140E16' }
+  ]
+};
+
+// Runs before the page is drawn, so a saved light or dark choice doesn't flash.
+const boot = `try{var t=localStorage.getItem('pw.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function Layout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
+      <body>
+        {children}
+        <Register />
+      </body>
+    </html>
+  );
+}

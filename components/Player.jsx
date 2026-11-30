@@ -1,0 +1,392 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { findInstrument, allIds } from '../lib/instruments';
+import { engine } from '../lib/engine';
+import { route } from '../lib/routing';
+import { DEMOS, schedule } from '../lib/demos';
+import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
+import Keyboard from './Keyboard';
+
+// Computer keys: the lower rows play the first manual, the upper rows the second (or an octave higher).
+const LOWER = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma', 'KeyL', 'Period', 'Semicolon', 'Slash'];
+const UPPER = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI', 'Digit9', 'KeyO', 'Digit0', 'KeyP'];
+
+const stored = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+};
+const store = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+};
+
+export default function Player({ id }) {
+  const inst = useMemo(() => findInstrument(id), [id]);
+  const saved = useMemo(() => stored(`pw.organ.${inst.id}`, {}), [inst]);
+  const valid = useMemo(() => new Set(allIds(inst)), [inst]);
+
+  const [on, setOn] = useState(() => new Set((saved.on || inst.defaults).filter((x) => valid.has(x))));
+  const [levels, setLevels] = useState(saved.levels || {});
+  const [settings, setSettings] = useState({ volume: 0.7, swell: 1, reverb: inst.reverb, tremulant: false, a4: 440, ...saved.settings });
+  const [autoPedal, setAutoPedal] = useState(Boolean(saved.autoPedal));
+  const [transpose, setTranspose] = useState(0);
+  const [memories, setMemories] = useState(saved.memories || {});
+  const [setting, setSetting] = useState(false);
+  const [active, setActive] = useState('');
+  const [lit, setLit] = useState({});
+  const [playing, setPlaying] = useState(null);
+  const [midi, setMidi] = useState({ state: 'off', inputs: [] });
+  const [mapping, setMapping] = useState(() => loadMappings()[inst.id] || {});
+  const [learning, setLearning] = useState(null);
+
+  const held = useRef(new Map()); // division -> Map(note -> number of things holding it)
+  const sustained = useRef(new Set()); // "division:note" released while the sustain pedal was down
+  const sustain = useRef(false);
+  const timers = useRef([]);
+  const access = useRef(null);
+  const live = useRef({});
+
+  const update = useCallback(() => {
+    const { on, autoPedal, levels } = live.current;
+    const notes = new Map([...held.current].map(([d, m]) => [d, new Set(m.keys())]));
+    const result = route(inst, notes, on, autoPedal);
+    for (const voice of result.voices.values()) {
+      voice.stop = { ...voice.stop, vol: voice.stop.vol * (levels[voice.stop.id] ?? 1) };
+    }
+    engine().sync(result.voices, new Set(inst.divisions.filter((d) => d.enclosed).map((d) => d.id)));
+    setLit(result.lit);
+  }, [inst]);
+
+  const down = useCallback((division, note) => {
+    engine().start();
+    if (!held.current.has(division)) held.current.set(division, new Map());
+    const notes = held.current.get(division);
+    const key = `${division}:${note}`;
+    if (sustained.current.delete(key)) {
+      // Struck again while sustained: sound it afresh.
+      notes.delete(note);
+      update();
+    }
+    notes.set(note, (notes.get(note) || 0) + 1);
+    update();
+  }, [update]);
+
+  const up = useCallback((division, note) => {
+    const notes = held.current.get(division);
+    if (!notes?.has(note)) return;
+    const count = notes.get(note) - 1;
+    if (count > 0) notes.set(note, count);
+    else if (sustain.current) { notes.set(note, 0); sustained.current.add(`${division}:${note}`); }
+    else notes.delete(note);
+    update();
+  }, [update]);
+
+  const pedalDown = useCallback((value) => {
+    sustain.current = value;
+    if (value) return;
+    for (const key of sustained.current) {
+      const [division, note] = key.split(':');
+      held.current.get(division)?.delete(Number(note));
+    }
+    sustained.current.clear();
+    update();
+  }, [update]);
+
+  const releaseAll = useCallback(() => {
+    held.current.clear();
+    sustained.current.clear();
+    sustain.current = false;
+    update();
+  }, [update]);
+
+  const stopDemo = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setPlaying(null);
+    releaseAll();
+  }, [releaseAll]);
+
+  // Keep the sound in step with the console, and remember it for next time.
+  useEffect(() => {
+    live.current = { on, autoPedal, levels, transpose, mapping, learning };
+    engine().apply(settings);
+    update();
+    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories });
+  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, inst, update]);
+
+  useEffect(() => {
+    document.title = `${inst.name} | Pipewell`;
+    try { localStorage.setItem('pw.last', inst.id); } catch {}
+  }, [inst]);
+
+  useEffect(() => {
+    const manuals = inst.divisions.filter((d) => !d.pedal);
+    const pressed = new Map();
+    const keydown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+      if (e.code === 'Space' && inst.sustain) { e.preventDefault(); return pedalDown(true); }
+      if (e.code === 'Escape') return stopDemo();
+      const low = LOWER.indexOf(e.code);
+      const high = UPPER.indexOf(e.code);
+      if (low < 0 && high < 0) return;
+      e.preventDefault();
+      if (e.repeat || pressed.has(e.code)) return;
+      const division = low >= 0 ? manuals[0] : manuals[1] || manuals[0];
+      const base = low >= 0 ? 48 : manuals[1] ? 60 : 64 - 4;
+      const note = base + (low >= 0 ? low : high) + live.current.transpose;
+      if (note < division.range[0] || note > division.range[1]) return;
+      pressed.set(e.code, [division.id, note]);
+      down(division.id, note);
+    };
+    const keyup = (e) => {
+      if (e.code === 'Space' && inst.sustain) return pedalDown(false);
+      const was = pressed.get(e.code);
+      if (was) { pressed.delete(e.code); up(...was); }
+    };
+    const blur = () => { pressed.clear(); if (!timers.current.length) releaseAll(); };
+    window.addEventListener('keydown', keydown);
+    window.addEventListener('keyup', keyup);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', keydown);
+      window.removeEventListener('keyup', keyup);
+      window.removeEventListener('blur', blur);
+    };
+  }, [inst, down, up, pedalDown, releaseAll, stopDemo]);
+
+  // Silence everything when leaving the page.
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    engine().stopAll();
+    if (access.current) {
+      access.current.onstatechange = null;
+      access.current.inputs.forEach((input) => (input.onmidimessage = null));
+    }
+  }, []);
+
+  async function connectMidi() {
+    engine().start();
+    if (!navigator.requestMIDIAccess) return setMidi({ state: 'unsupported', inputs: [] });
+    try {
+      const midiAccess = await navigator.requestMIDIAccess();
+      access.current = midiAccess;
+      const sounding = new Map();
+      const listen = () => {
+        midiAccess.inputs.forEach((input) => {
+          input.onmidimessage = ({ data }) => {
+            const m = parse(data);
+            if (!m) return;
+            const device = input.name;
+            const { mapping, learning, transpose } = live.current;
+            if (m.kind === 'control') {
+              if (m.control === 64) pedalDown(m.value >= 0.5);
+              if (m.control === 11) setSettings((s) => ({ ...s, swell: m.value }));
+              if (m.control === 7) setSettings((s) => ({ ...s, volume: m.value }));
+              if (m.control === 123 || m.control === 120) releaseAll();
+              return;
+            }
+            if (learning && m.kind === 'on') {
+              // The channel moves to this division, away from any other.
+              const next = Object.fromEntries(Object.entries(mapping).filter(([, v]) => !(v.channel === m.channel && v.device === device)));
+              next[learning] = { device, channel: m.channel };
+              const all = loadMappings();
+              saveMappings({ ...all, [inst.id]: next });
+              live.current = { ...live.current, mapping: next, learning: null };
+              setMapping(next);
+              setLearning(null);
+              return;
+            }
+            const key = `${device}:${m.channel}:${m.note}`;
+            if (m.kind === 'on') {
+              const division = divisionFor(inst, mapping, device, m.channel);
+              const note = m.note + transpose;
+              const range = inst.divisions.find((d) => d.id === division)?.range;
+              if (!range || note < range[0] || note > range[1] || sounding.has(key)) return;
+              sounding.set(key, [division, note]);
+              down(division, note);
+            } else if (sounding.has(key)) {
+              up(...sounding.get(key));
+              sounding.delete(key);
+            }
+          };
+        });
+        setMidi({ state: 'on', inputs: [...midiAccess.inputs.values()].map((i) => i.name) });
+      };
+      midiAccess.onstatechange = () => { releaseAll(); sounding.clear(); listen(); };
+      listen();
+    } catch {
+      setMidi({ state: 'denied', inputs: [] });
+    }
+  }
+
+  function play(demo) {
+    stopDemo();
+    engine().start();
+    setPlaying(demo.id);
+    const events = schedule(demo, inst);
+    timers.current = events.map((e) => setTimeout(() => (e.on ? down : up)(e.division, e.midi), e.at + 80));
+    timers.current.push(setTimeout(stopDemo, events[events.length - 1].at + 1200));
+  }
+
+  const toggle = (item) => {
+    engine().start();
+    setActive('');
+    setOn((current) => {
+      const next = new Set(current);
+      if (!next.delete(item)) next.add(item);
+      return next;
+    });
+  };
+  const preset = (name, list) => {
+    engine().start();
+    setActive(name);
+    setOn(new Set(list === '*' ? allIds(inst) : list));
+  };
+  const memory = (n) => {
+    if (setting) {
+      setMemories({ ...memories, [n]: [...on] });
+      setSetting(false);
+      setActive(`m${n}`);
+    } else if (memories[n]) preset(`m${n}`, memories[n].filter((x) => valid.has(x)));
+  };
+  const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+  const organ = inst.type === 'Pipe organ';
+  const slider = (label, key, min = 0, max = 1) => (
+    <label className="slider">{label}
+      <input type="range" min={min} max={max} step="0.01" value={settings[key]} onChange={(e) => change(key, Number(e.target.value))} />
+    </label>
+  );
+
+  return (
+    <div className="page player">
+      <header className="page-head">
+        <div>
+          <h1>{inst.name}</h1>
+          <p>{inst.type} · {inst.place}</p>
+        </div>
+        <div className="demos">
+          {DEMOS.map((d) => (
+            <button type="button" key={d.id} className={`chip ${playing === d.id ? 'on' : ''}`} title={d.composer}
+              onClick={() => (playing === d.id ? stopDemo() : play(d))}>
+              {playing === d.id ? '■ ' : '▶ '}{d.title}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <section className="stops" aria-label="Stops">
+        {inst.divisions.map((d) => (
+          <div className="division" key={d.id}>
+            <h2>{d.name}</h2>
+            <div className="stop-grid">
+              {d.stops.map((stop) => (
+                <div className="stop" key={stop.id}>
+                  <button type="button" aria-pressed={on.has(stop.id)} onClick={() => toggle(stop.id)}>{stop.name}</button>
+                  <input type="range" min="0" max="1.5" step="0.05" aria-label={`${stop.name} level`} title="Stop level"
+                    value={levels[stop.id] ?? 1}
+                    onChange={(e) => {
+                      // Restart this rank so the new level is heard at once.
+                      engine().stopAll();
+                      setLevels({ ...levels, [stop.id]: Number(e.target.value) });
+                    }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {inst.couplers.length > 0 && (
+          <div className="division couplers">
+            <h2>Couplers</h2>
+            <div className="stop-grid">
+              {inst.couplers.map((c) => (
+                <div className="stop" key={c.id}>
+                  <button type="button" aria-pressed={on.has(c.id)} onClick={() => toggle(c.id)}>{c.name}</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="bar" aria-label="Presets">
+        <strong>Presets</strong>
+        {Object.entries(inst.presets).map(([name, list]) => (
+          <button type="button" key={name} className={`chip ${active === name ? 'on' : ''}`} onClick={() => preset(name, list)}>{name}</button>
+        ))}
+        <span className="sep" />
+        <button type="button" className={`chip ${setting ? 'on' : ''}`} aria-pressed={setting} onClick={() => setSetting(!setting)}>Set</button>
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <button type="button" key={n} className={`chip ${active === `m${n}` ? 'on' : ''} ${memories[n] ? '' : 'blank'}`}
+            aria-label={`Memory ${n}`} onClick={() => memory(n)}>{n}</button>
+        ))}
+        <button type="button" className="chip" onClick={() => preset('off', [])}>Cancel all</button>
+        {setting && <span className="hint">Choose a number to save the current stops.</span>}
+      </section>
+
+      <section className="bar controls" aria-label="Sound">
+        {slider('Volume', 'volume')}
+        {slider('Reverb', 'reverb')}
+        {inst.divisions.some((d) => d.enclosed) && slider('Swell pedal', 'swell')}
+        {organ && <button type="button" className={`chip ${settings.tremulant ? 'on' : ''}`} aria-pressed={settings.tremulant}
+          title="Wavers the Swell division" disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
+          onClick={() => change('tremulant', !settings.tremulant)}>Tremulant</button>}
+        {inst.divisions.some((d) => d.pedal) && <button type="button" className={`chip auto ${autoPedal ? 'on' : ''}`} aria-pressed={autoPedal}
+          title="Your lowest note also plays the pedal" onClick={() => setAutoPedal(!autoPedal)}>Auto pedal</button>}
+        {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
+          onPointerLeave={() => pedalDown(false)}>Sustain (hold, or Space)</button>}
+        <label className="select">Transpose
+          <select value={transpose} onChange={(e) => { releaseAll(); setTranspose(Number(e.target.value)); }}>
+            {Array.from({ length: 13 }, (_, i) => i - 6).map((n) => <option key={n} value={n}>{n > 0 ? `+${n}` : n}</option>)}
+          </select>
+        </label>
+        <label className="select">Tuning A
+          <select value={settings.a4} onChange={(e) => { releaseAll(); change('a4', Number(e.target.value)); }}>
+            {[415, 432, 440, 442].map((n) => <option key={n} value={n}>{n} Hz</option>)}
+          </select>
+        </label>
+      </section>
+
+      <section className="keyboards" aria-label="Keyboards">
+        {/* Upper manuals on top, the pedal board at the bottom, as on a real console. */}
+        {[...inst.divisions.filter((d) => !d.pedal).reverse(), ...inst.divisions.filter((d) => d.pedal)].map((d) => (
+            <div key={d.id}>
+              <h3>{d.name}</h3>
+              <Keyboard division={d} lit={lit[d.id] || {}} onDown={down} onUp={up} />
+            </div>
+          ))}
+        <p className="hint">
+          Play with the mouse, touch, or your computer keys (Z to M and Q to P rows). Key colours:{' '}
+          <span className="played-text">rose played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
+        </p>
+      </section>
+
+      <section className="card midi" aria-label="MIDI keyboard">
+        <div>
+          <h2>MIDI keyboard</h2>
+          <p>
+            {midi.state === 'off' && 'Connect a MIDI keyboard or console to play with real keys.'}
+            {midi.state === 'unsupported' && 'This browser has no MIDI support. Use Google Chrome or Edge.'}
+            {midi.state === 'denied' && 'MIDI access was not allowed. Allow it in the browser’s site settings and try again.'}
+            {midi.state === 'on' && (midi.inputs.length ? `Connected: ${midi.inputs.join(', ')}` : 'No device found yet. Plug one in.')}
+          </p>
+        </div>
+        {midi.state !== 'on' ? <button type="button" className="chip" onClick={connectMidi}>Connect MIDI</button> : (
+          <ul>
+            {inst.divisions.map((d) => (
+              <li key={d.id}>
+                <span>{d.name}: {mapping[d.id] ? `${mapping[d.id].device}, channel ${mapping[d.id].channel + 1}` : 'automatic'}</span>
+                <button type="button" className={`chip ${learning === d.id ? 'on' : ''}`} onClick={() => setLearning(learning === d.id ? null : d.id)}>
+                  {learning === d.id ? 'Press a key…' : 'Assign'}
+                </button>
+              </li>
+            ))}
+            <li><button type="button" className="chip" onClick={() => {
+              const all = loadMappings();
+              delete all[inst.id];
+              saveMappings(all);
+              setMapping({});
+            }}>Reset assignments</button></li>
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

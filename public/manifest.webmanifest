@@ -1,0 +1,11 @@
+{
+  "name": "Pipewell",
+  "short_name": "Pipewell",
+  "description": "Play pipe organs and keyboard instruments in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F5",
+  "theme_color": "#3D1E4A",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
