@@ -29,6 +29,7 @@ export default function Player({ id }) {
   const [settings, setSettings] = useState({ volume: 0.7, swell: 1, reverb: inst.reverb, tremulant: false, a4: 440, ...saved.settings });
   const [autoPedal, setAutoPedal] = useState(Boolean(saved.autoPedal));
   const [transpose, setTranspose] = useState(0);
+  const [shift, setShift] = useState(() => saved.shift || {}); // per-manual transpose, in semitones
   const [memories, setMemories] = useState(saved.memories || {});
   const [setting, setSetting] = useState(false);
   const [active, setActive] = useState('');
@@ -49,9 +50,9 @@ export default function Player({ id }) {
   const [speakers, setSpeakers] = useState({ want: false, name: '' });
 
   const update = useCallback(() => {
-    const { on, autoPedal, levels } = live.current;
+    const { on, autoPedal, levels, shift } = live.current;
     const notes = new Map([...held.current].map(([d, m]) => [d, new Set(m.keys())]));
-    const result = route(inst, notes, on, autoPedal);
+    const result = route(inst, notes, on, autoPedal, shift);
     for (const voice of result.voices.values()) {
       voice.stop = { ...voice.stop, vol: voice.stop.vol * (levels[voice.stop.id] ?? 1) };
     }
@@ -127,11 +128,11 @@ export default function Player({ id }) {
 
   // Keep the sound in step with the console, and remember it for next time.
   useEffect(() => {
-    live.current = { on, autoPedal, levels, transpose, mapping, learning };
+    live.current = { on, autoPedal, levels, transpose, mapping, learning, shift };
     engine().apply(settings);
     update();
-    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories });
-  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, inst, update]);
+    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift });
+  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, inst, update]);
 
   useEffect(() => {
     document.title = `${inst.name} | Pipewell`;
@@ -299,7 +300,8 @@ export default function Player({ id }) {
     } else if (memories[n]) preset(`m${n}`, memories[n].filter((x) => valid.has(x)));
   };
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const organ = inst.type === 'Pipe organ';
+  const organ = /organ/i.test(inst.type);
+  const vibrato = inst.type === 'Tonewheel organ';
   const slider = (label, key, min = 0, max = 1) => (
     <label className="slider">{label}
       <input type="range" min={min} max={max} step="0.01" value={settings[key]} onChange={(e) => change(key, Number(e.target.value))} />
@@ -375,10 +377,10 @@ export default function Player({ id }) {
       <section className="bar controls" aria-label="Sound">
         {slider('Volume', 'volume')}
         {slider('Reverb', 'reverb')}
-        {inst.divisions.some((d) => d.enclosed) && slider('Swell pedal', 'swell')}
+        {inst.divisions.some((d) => d.enclosed) && slider(vibrato ? 'Expression' : 'Swell pedal', 'swell')}
         {organ && <button type="button" className={`chip ${settings.tremulant ? 'on' : ''}`} aria-pressed={settings.tremulant}
-          title="Wavers the Swell division" disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
-          onClick={() => change('tremulant', !settings.tremulant)}>Tremulant</button>}
+          title={vibrato ? 'Adds a gentle vibrato' : 'Wavers the Swell division'} disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
+          onClick={() => change('tremulant', !settings.tremulant)}>{vibrato ? 'Vibrato' : 'Tremulant'}</button>}
         {inst.divisions.some((d) => d.pedal) && <button type="button" className={`chip auto ${autoPedal ? 'on' : ''}`} aria-pressed={autoPedal}
           title="Your lowest note also plays the pedal" onClick={() => setAutoPedal(!autoPedal)}>Auto pedal</button>}
         {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
@@ -399,7 +401,16 @@ export default function Player({ id }) {
         {/* Upper manuals on top, the pedal board at the bottom, as on a real console. */}
         {[...inst.divisions.filter((d) => !d.pedal).reverse(), ...inst.divisions.filter((d) => d.pedal)].map((d) => (
             <div key={d.id}>
-              <h3>{d.name}</h3>
+              <h3>{d.name}
+                {inst.divisions.length > 1 && (
+                  <label className="shift" title={`Transpose the ${d.name} only`}>
+                    <span className="sr-only">{d.name} transpose</span>
+                    <select value={shift[d.id] || 0} onChange={(e) => { releaseAll(); setShift({ ...shift, [d.id]: Number(e.target.value) }); }}>
+                      {Array.from({ length: 25 }, (_, i) => i - 12).map((n) => <option key={n} value={n}>{n === 0 ? '0' : n > 0 ? `+${n}` : n}</option>)}
+                    </select>
+                  </label>
+                )}
+              </h3>
               <Keyboard division={d} lit={lit[d.id] || {}} onDown={down} onUp={up} />
             </div>
           ))}

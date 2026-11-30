@@ -234,3 +234,8 @@ footer.site a { color: var(--band-strong); text-decoration-color: var(--band-acc
 
 /* keyboard speakers */
 .midi .speakers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex-basis: 100%; order: 3; }
+
+/* Per-manual transpose, beside each keyboard's name. */
+.keyboards h3 { display: flex; align-items: center; gap: 10px; }
+.keyboards .shift select { font: 500 12.5px/1 var(--sans); color: var(--body); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

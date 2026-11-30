@@ -26,6 +26,50 @@ save('hall',
   '<path d="M16 792 q70 -34 158 -14 l-6 38 -140 18z" fill="#24150c"/>' + r(40, 826, 8, 62, '#1c1008') + r(140, 812, 8, 60, '#1c1008') +
   r(336, 830, 20, 10, '#4a3018'));
 
+// Tonewheel organ: a wooden console on a dim club stage, drawbars up top and a rotary cabinet beside it.
+save('tonewheel',
+  grad('club', [[0, '#1a0f22'], [0.6, '#3a1d33'], [1, '#2a1520']]) +
+  grad('wood', [[0, '#8a4f24'], [0.5, '#a8662e'], [1, '#6e3c1a']], 1, 0) +
+  grad('glow', [[0, '#d4577a66'], [1, '#d4577a00']]),
+  r(0, 0, W, H, 'url(#club)') +
+  '<ellipse cx="300" cy="170" rx="260" ry="150" fill="url(#glow)"/>' +
+  r(0, 700, W, 200, '#24131c') + many(12, (i) => r(i * 60, 700, 2, 200, '#00000033')) +
+  // Console body
+  r(70, 330, 430, 360, 'url(#wood)', 'rx="10"') + r(60, 312, 450, 34, '#5a3016', 'rx="8"') +
+  r(96, 360, 378, 70, '#2b1a12', 'rx="4"') +
+  many(9, (i) => r(112 + i * 22, 366, 12, 26 + (i * 7) % 30, ['#6b4a2a', '#6b4a2a', '#e9e2d4', '#e9e2d4', '#1c1c1c', '#e9e2d4', '#1c1c1c', '#1c1c1c', '#e9e2d4'][i], 'rx="2"')) +
+  many(9, (i) => r(320 + i * 16, 366, 10, 20 + (i * 11) % 24, i % 3 ? '#e9e2d4' : '#1c1c1c', 'rx="2"')) +
+  // Two manuals
+  r(92, 448, 386, 40, '#f4efe4') + many(28, (i) => r(92 + i * 13.8, 448, 1, 40, '#b8b0a2')) +
+  many(28, (i) => ([1, 2, 4, 5, 6].includes(i % 7) ? r(92 + i * 13.8 - 4, 448, 8, 24, '#1c1714') : '')) +
+  r(92, 498, 386, 40, '#f4efe4') + many(28, (i) => r(92 + i * 13.8, 498, 1, 40, '#b8b0a2')) +
+  many(28, (i) => ([1, 2, 4, 5, 6].includes(i % 7) ? r(92 + i * 13.8 - 4, 498, 8, 24, '#1c1714') : '')) +
+  r(90, 560, 30, 130, '#5a3016') + r(450, 560, 30, 130, '#5a3016') +
+  many(10, (i) => r(140 + i * 30, 664, 22, 26, '#3b2010', 'rx="3"')) +
+  // Rotary cabinet
+  r(540, 300, 140, 400, 'url(#wood)', 'rx="8"') + r(556, 330, 108, 140, '#1c120e', 'rx="6"') +
+  many(7, (i) => r(560, 340 + i * 18, 100, 6, '#3a2418')) +
+  r(556, 500, 108, 170, '#1c120e', 'rx="6"') + '<circle cx="610" cy="585" r="44" fill="#2e1d15"/><circle cx="610" cy="585" r="14" fill="#5a3a28"/>');
+
+// Electric piano: a tine piano on its stand with a small amplifier, under a warm studio lamp.
+save('epiano',
+  grad('studio', [[0, '#21122a'], [0.55, '#4a2358'], [1, '#2a1830']]) +
+  grad('lid', [[0, '#c9473f'], [1, '#8e2a25']]) +
+  grad('lamp', [[0, '#f2a3b855'], [1, '#f2a3b800']]),
+  r(0, 0, W, H, 'url(#studio)') +
+  '<path d="M360 0 L180 520 L540 520 Z" fill="url(#lamp)"/>' + r(352, 0, 16, 60, '#120a14') + '<ellipse cx="360" cy="66" rx="44" ry="16" fill="#2a1a2c"/>' +
+  r(0, 720, W, 180, '#1c1020') + many(8, (i) => r(0, 730 + i * 22, W, 2, '#ffffff0a')) +
+  // Piano body
+  r(70, 420, 580, 46, 'url(#lid)', 'rx="10"') + r(70, 460, 580, 92, '#1c1719', 'rx="8"') +
+  r(96, 470, 528, 66, '#f4efe4') + many(38, (i) => r(96 + i * 13.9, 470, 1, 66, '#b8b0a2')) +
+  many(38, (i) => ([1, 2, 4, 5, 6].includes(i % 7) ? r(96 + i * 13.9 - 4, 470, 8, 40, '#1c1714') : '')) +
+  many(4, (i) => `<circle cx="${110 + i * 26}" cy="443" r="7" fill="#e9e2d4"/>`) +
+  // Stand
+  '<path d="M150 552 L110 720 M570 552 L610 720 M150 552 L610 720 M570 552 L110 720" stroke="#0e0a0f" stroke-width="12" stroke-linecap="round"/>' +
+  // Amplifier
+  r(500, 600, 150, 120, '#2a2026', 'rx="8"') + r(512, 612, 126, 76, '#3c2f36', 'rx="4"') +
+  many(6, (i) => r(516, 618 + i * 12, 118, 4, '#251c22')) + many(4, (i) => `<circle cx="${528 + i * 30}" cy="704" r="5" fill="#d4577a"/>`));
+
 // The harpsichord, chapel, piano and synth pictures are kept as finished files in public/art.
 
 // App icon: plum tile, rose pipes.

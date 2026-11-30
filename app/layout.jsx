@@ -3,7 +3,7 @@ import Register from '../components/Register';
 
 export const metadata = {
   title: 'Pipewell: play pipe organs in your browser',
-  description: 'Play synthesised pipe organs, harpsichord, piano and synth in your browser. Free, no sign-in, works offline, MIDI keyboards supported.',
+  description: 'Play synthesised pipe organs, a tonewheel organ, harpsichord, piano, electric piano and synth in your browser. Free, no sign-in, works offline, MIDI keyboards supported.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon.svg' }
 };
