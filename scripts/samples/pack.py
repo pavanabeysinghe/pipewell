@@ -15,6 +15,7 @@ import numpy as np
 import soundfile as sf
 
 RATE = 44100
+FFMPEG = 'ffmpeg'
 MARKER = 1000
 HEAD = 6000
 GAP = 2048
@@ -31,7 +32,7 @@ def read(path):
 
 def decode(path):
     """Any format ffmpeg reads (MP3 etc.), as float32 stereo at RATE."""
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(RATE), '-'],
+    raw = subprocess.run([FFMPEG, '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(RATE), '-'],
                          check=True, capture_output=True).stdout
     return np.frombuffer(raw, dtype='<f4').reshape(-1, 2).copy()
 
@@ -88,7 +89,7 @@ def build(notes, out_dir, name, channels=2, bitrate='128k'):
         wav = os.path.join(tmp, 'a.wav')
         mp3 = os.path.join(tmp, 'a.mp3')
         sf.write(wav, audio, RATE, subtype='FLOAT')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-b:a', bitrate,
+        subprocess.run([FFMPEG, '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-b:a', bitrate,
                         '-ac', str(channels), '-ar', str(RATE), mp3], check=True)
         data = open(mp3, 'rb').read()
     file = f'{name}.{hashlib.sha256(data).hexdigest()[:10]}.mp3'
