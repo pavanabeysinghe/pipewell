@@ -1,0 +1,290 @@
+{
+ "pedub16": {
+  "stop": "Under Bass 16'",
+  "notes": 9,
+  "made_loops": 9,
+  "cents": null,
+  "spread": null,
+  "kb": 543
+ },
+ "pedg8": {
+  "stop": "Gedackter Bass 8'",
+  "notes": 9,
+  "made_loops": 4,
+  "cents": 114.1,
+  "spread": 10.3,
+  "kb": 535
+ },
+ "pedo4": {
+  "stop": "Octava Bass 4'",
+  "notes": 9,
+  "made_loops": 4,
+  "cents": 118.8,
+  "spread": 817.5,
+  "kb": 561
+ },
+ "pedpos16": {
+  "stop": "Posaunen Bass 16'",
+  "notes": 9,
+  "made_loops": 3,
+  "cents": null,
+  "spread": null,
+  "kb": 573
+ },
+ "pedtr8": {
+  "stop": "Trommeten Bass 8'",
+  "notes": 9,
+  "made_loops": 5,
+  "cents": 117.0,
+  "spread": 55.2,
+  "kb": 551
+ },
+ "pedd8": {
+  "stop": "Dussanen Bass 8'",
+  "notes": 9,
+  "made_loops": 6,
+  "cents": 119.4,
+  "spread": 67.1,
+  "kb": 547
+ },
+ "pedcor4": {
+  "stop": "Corneten Bass 4'",
+  "notes": 9,
+  "made_loops": 1,
+  "cents": null,
+  "spread": null,
+  "kb": 584
+ },
+ "rpfl8": {
+  "stop": "Fl\u00f6tt 8'",
+  "notes": 19,
+  "made_loops": 16,
+  "cents": 110.4,
+  "spread": 14.9,
+  "kb": 1159
+ },
+ "rpp4": {
+  "stop": "Principal 4'",
+  "notes": 19,
+  "made_loops": 16,
+  "cents": 118.2,
+  "spread": 29.2,
+  "kb": 1142
+ },
+ "rpfl4": {
+  "stop": "Fl\u00f6tt 4'",
+  "notes": 19,
+  "made_loops": 12,
+  "cents": 115.0,
+  "spread": 18.8,
+  "kb": 1173
+ },
+ "rpfl2": {
+  "stop": "Waltpfeifen 2'",
+  "notes": 19,
+  "made_loops": 13,
+  "cents": 114.3,
+  "spread": 54.5,
+  "kb": 1178
+ },
+ "rpsesq": {
+  "stop": "Sesquialtera",
+  "notes": 19,
+  "made_loops": 19,
+  "cents": 124.3,
+  "spread": 49.6,
+  "kb": 1151
+ },
+ "rpo2": {
+  "stop": "Octava 2'",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": 129.4,
+  "spread": 35.7,
+  "kb": 1171
+ },
+ "rpcimb": {
+  "stop": "Cimball 3f.",
+  "notes": 19,
+  "made_loops": 18,
+  "cents": 117.8,
+  "spread": 72.4,
+  "kb": 1156
+ },
+ "rpkh8": {
+  "stop": "Krumb Horn 8'",
+  "notes": 19,
+  "made_loops": 9,
+  "cents": 137.7,
+  "spread": 243.5,
+  "kb": 1154
+ },
+ "rpdul16": {
+  "stop": "Dulcian 16'",
+  "notes": 19,
+  "made_loops": 10,
+  "cents": null,
+  "spread": null,
+  "kb": 1156
+ },
+ "rpgeigen4": {
+  "stop": "Geigen Regall 4'",
+  "notes": 19,
+  "made_loops": 6,
+  "cents": 129.1,
+  "spread": 83.1,
+  "kb": 1198
+ },
+ "hvp8": {
+  "stop": "Principal 8'",
+  "notes": 19,
+  "made_loops": 15,
+  "cents": 113.1,
+  "spread": 16.1,
+  "kb": 1171
+ },
+ "hvg8": {
+  "stop": "Gedackt fl\u00f6tt 8'",
+  "notes": 19,
+  "made_loops": 12,
+  "cents": 117.1,
+  "spread": 11.8,
+  "kb": 1162
+ },
+ "hvgspfl8": {
+  "stop": "Grosse Spiel fl\u00f6te 8'",
+  "notes": 19,
+  "made_loops": 14,
+  "cents": 112.1,
+  "spread": 11.6,
+  "kb": 1161
+ },
+ "hvo4": {
+  "stop": "Octava 4'",
+  "notes": 19,
+  "made_loops": 10,
+  "cents": 121.1,
+  "spread": 20.2,
+  "kb": 1183
+ },
+ "hvsp4": {
+  "stop": "Spitz fl\u00f6tt 4'",
+  "notes": 19,
+  "made_loops": 13,
+  "cents": 117.4,
+  "spread": 16.2,
+  "kb": 1169
+ },
+ "hvq3": {
+  "stop": "Qvinta 3'",
+  "notes": 19,
+  "made_loops": 6,
+  "cents": 123.6,
+  "spread": 41.2,
+  "kb": 1181
+ },
+ "hvo2": {
+  "stop": "Octava 2' (HvO2)",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 126.6,
+  "spread": 102.9,
+  "kb": 1181
+ },
+ "hvq16": {
+  "stop": "Quintadena 16'",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 1179
+ },
+ "hvmix": {
+  "stop": "Mixtur 6 fach",
+  "notes": 19,
+  "made_loops": 18,
+  "cents": 117.8,
+  "spread": 20.4,
+  "kb": 1143
+ },
+ "hvd16": {
+  "stop": "Dussanen 16'",
+  "notes": 19,
+  "made_loops": 10,
+  "cents": null,
+  "spread": null,
+  "kb": 1153
+ },
+ "hvtr8": {
+  "stop": "Trommeten 8'",
+  "notes": 19,
+  "made_loops": 5,
+  "cents": 118.8,
+  "spread": 57.8,
+  "kb": 1131
+ },
+ "regal8": {
+  "stop": "Regal 8'",
+  "notes": 19,
+  "made_loops": 2,
+  "cents": 101.5,
+  "spread": 68.0,
+  "kb": 1101
+ },
+ "ovq8": {
+  "stop": "Quintadena 8'",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": 113.5,
+  "spread": 14.6,
+  "kb": 1154
+ },
+ "ovz4": {
+  "stop": "Zap: fl\u00f6ite 4'",
+  "notes": 19,
+  "made_loops": 5,
+  "cents": 109.7,
+  "spread": 12.3,
+  "kb": 1157
+ },
+ "ovn3": {
+  "stop": "Nasat 3'",
+  "notes": 19,
+  "made_loops": 2,
+  "cents": 113.9,
+  "spread": 30.1,
+  "kb": 1142
+ },
+ "ovo2": {
+  "stop": "Octava 2' (OvO2)",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 117.8,
+  "spread": 24.4,
+  "kb": 1173
+ },
+ "ovspq": {
+  "stop": "Spitzquinten 1 1/2'",
+  "notes": 19,
+  "made_loops": 3,
+  "cents": 107.4,
+  "spread": 80.8,
+  "kb": 1107
+ },
+ "ovzim": {
+  "stop": "Zimball 2 fach",
+  "notes": 19,
+  "made_loops": 10,
+  "cents": 54.7,
+  "spread": 78.3,
+  "kb": 1155
+ },
+ "ovsch8": {
+  "stop": "Schallmeijen 8'",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 105.2,
+  "spread": 28.2,
+  "kb": 1126
+ }
+}

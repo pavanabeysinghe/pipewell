@@ -15,6 +15,7 @@ export default function Page() {
             <p>{src.note}</p>
             <p className="small">Used by: {INSTRUMENTS.filter((i) => i.sources?.includes(key)).map((i) => i.name).join(', ')}.</p>
             {src.shareAlike && <p className="small">The converted samples in <code>/samples/{key}/</code> are shared under the same licence.</p>}
+            {src.nonCommercial && <p className="small">This licence allows non-commercial use only. Pipewell is free and has no ads.</p>}
           </section>
         ))}
         <section className="card">

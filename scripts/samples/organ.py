@@ -175,7 +175,7 @@ def pipe(path):
     return {'audio': body, 'loop': loop, 'release': release, 'made': made}
 
 
-def cents_off(note, key):
+def cents_off(note, key, expect=0.0):
     """How far a looped tone sits from equal temperament at A=440, in cents, or None if unclear."""
     if not note['loop']:
         return None
@@ -185,7 +185,8 @@ def cents_off(note, key):
     n = len(x)
     f = np.fft.rfft(x, 2 * n)
     ac = np.fft.irfft(f * np.conj(f))[:n]
-    want = pack.RATE / (440 * 2 ** ((key - 69) / 12))
+    # expect: roughly how sharp the organ stands (an organ in high Chorton pitch is about +100 cents).
+    want = pack.RATE / (440 * 2 ** ((key - 69 + expect / 100) / 12))
     lo, hi = int(want * 2 ** (-0.6 / 12)), int(want * 2 ** (0.6 / 12)) + 2
     if hi + 1 >= n or lo < 2:
         return None
@@ -194,7 +195,7 @@ def cents_off(note, key):
         return None
     a, b, c = ac[i - 1], ac[i], ac[i + 1]
     lag = i + 0.5 * (a - c) / (a - 2 * b + c)
-    return 1200 * np.log2(want / lag)
+    return expect + 1200 * np.log2(want / lag)
 
 
 def read_odf(path):
@@ -205,8 +206,29 @@ def read_odf(path):
         text = raw.decode('utf-8-sig')
     except UnicodeDecodeError:
         text = raw.decode('cp1252', errors='replace')  # GrandOrgue ODFs are often Latin-1
+    # Some ODFs carry free-form comment lines (":Hoofdwerk ****"): keep sections and settings only.
+    text = '\n'.join(l for l in text.splitlines() if l.strip().startswith('[') or '=' in l)
     cp.read_string(text)
     return cp
+
+
+def odf_path(base, p):
+    """A pipe path from the ODF (Windows separators, relative to the ODF's folder, may start with ..)."""
+    return os.path.normpath(os.path.join(base, p.replace('\\', '/')))
+
+
+def pipe_list(sec, first_key):
+    """{key: path} for the PipeNNN entries of a stop or rank section, keyed by the file's MIDI number."""
+    pipes = {}
+    count = int(sec.get('NumberOfLogicalPipes', sec.get('NumberOfAccessiblePipes', '0')) or 0)
+    for n in range(1, count + 1):
+        p = sec.get(f'Pipe{n:03d}')
+        if not p or p.startswith('REF:') or p.upper().startswith('DUMMY'):
+            continue
+        m = re.search(r'(\d{3})-', os.path.basename(p.replace('\\', '/')))
+        key = int(m.group(1)) if m else first_key + n - 1
+        pipes.setdefault(key, p)  # a missing pipe borrows its neighbour's file: keep the real one
+    return pipes
 
 
 def stops(cp, base):
@@ -217,35 +239,54 @@ def stops(cp, base):
             continue
         s = cp[sec]
         name = s.get('Name', sec).strip()
-        first = int(s.get('FirstAccessiblePipeLogicalKeyNumber', '1'))
-        pipes = {}
         if s.get('Pipe001'):
-            start = int(s.get('FirstAccessiblePipeLogicalPipeNumber', '1'))
-            manual_first = 36
-            count = int(s.get('NumberOfLogicalPipes', s.get('NumberOfAccessiblePipes', '0')) or 0)
-            for n in range(1, count + 1):
-                p = s.get(f'Pipe{n:03d}')
-                if not p or p.startswith('REF:') or p.upper().startswith('DUMMY'):
-                    continue
-                m = re.search(r'(\d{3})-', os.path.basename(p.replace('\\', '/')))
-                key = int(m.group(1)) if m else manual_first + first - 1 + n - start
-                pipes[key] = os.path.join(base, p.replace('\\', os.sep).lstrip('.' + os.sep))
+            raw = pipe_list(s, 36)
+        else:
+            raw = {}
+            for n in range(1, int(s.get('NumberOfRanks', '0') or 0) + 1):
+                r = s.get(f'Rank{n:03d}')
+                if r and cp.has_section(f'Rank{int(r):03d}'):
+                    rank = cp[f'Rank{int(r):03d}']
+                    raw.update(pipe_list(rank, int(rank.get('FirstMidiNoteNumber', '36'))))
+        pipes = {k: odf_path(base, p) for k, p in raw.items()}
         # Pipe stops only: skip action, stop and blower noises and single-sample effects.
         if len(pipes) >= 8 and not any('noise' in p.lower() for p in pipes.values()):
             # Stops share names across divisions (Gedakt 8' on three): keep them apart by folder,
             # but merge the bass and treble halves of one stop, which share a folder.
             folder = os.path.dirname(next(iter(pipes.values())))
+            # Bass and treble halves of one stop, or a pedal stop borrowed from a manual, use the same
+            # folder: merge them into one rank.
+            same = [k for k, v in found.items() if os.path.dirname(next(iter(v.values()))) == folder]
+            if same:
+                found[same[0]].update(pipes)
+                continue
             key = name
-            while key in found and os.path.dirname(next(iter(found[key].values()))) != folder:
+            while key in found:
                 key = f'{name} ({os.path.basename(folder)})' if key == name else key + "'"
-            found.setdefault(key, {}).update(pipes)
+            found[key] = pipes
     return found
 
 
+def chosen_keys(keys):
+    keys = sorted(keys)
+    chosen = [k for k in keys if (k - keys[0]) % STEP == 0]
+    if keys[-1] not in chosen:
+        chosen.append(keys[-1])
+    return chosen
+
+
 def main():
+    if sys.argv[1] == '--list':
+        # Prints the files a build would read, so only those need copying from a large set.
+        cp = read_odf(sys.argv[2])
+        for name, pipes in stops(cp, os.path.dirname(os.path.abspath(sys.argv[2]))).items():
+            for k in chosen_keys(pipes):
+                print(pipes[k])
+        return
     base, odf, set_id = sys.argv[1], sys.argv[2], sys.argv[3]
     only = sys.argv[4:]
     cp = read_odf(odf)
+    expect = float(cp['Organ'].get('PitchCorrection', '0') or 0) if cp.has_section('Organ') else 0.0
     all_stops = stops(cp, os.path.dirname(odf))
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'samples', set_id)
     os.makedirs(out, exist_ok=True)
@@ -261,9 +302,7 @@ def main():
             continue
         pipes = all_stops[name]
         keys = sorted(pipes)
-        chosen = [k for k in keys if (k - keys[0]) % STEP == 0]
-        if keys[-1] not in chosen:
-            chosen.append(keys[-1])
+        chosen = chosen_keys(keys)
         notes = []
         made = 0
         for k in chosen:
@@ -277,7 +316,10 @@ def main():
         # The folder name keeps ranks with the same name apart (Gedakt 8' on two manuals).
         folder = os.path.basename(os.path.dirname(pipes[keys[0]]))
         rank = re.sub(r'[^a-z0-9]+', '-', folder.lower()).strip('-')
-        tunes = [c for c in (cents_off(n, n['key']) for n in notes) if c is not None]
+        if rank in report:  # the same folder name in two divisions: add the division's folder
+            parent = os.path.basename(os.path.dirname(os.path.dirname(pipes[keys[0]])))
+            rank = re.sub(r'[^a-z0-9]+', '-', f'{parent}-{folder}'.lower()).strip('-')
+        tunes = [c for c in (cents_off(n, n['key'], expect) for n in notes) if c is not None]
         report[rank] = {'stop': name, 'notes': len(notes), 'made_loops': made,
                         'cents': round(float(np.median(tunes)), 1) if len(tunes) >= 3 else None,
                         'spread': round(float(np.std(tunes)), 1) if len(tunes) >= 3 else None}
@@ -288,6 +330,8 @@ def main():
     # The organ's own pitch: the median over ranks that measured cleanly. Every rank is retuned by it
     # so the organ plays at A=440 with the other instruments; pipe-to-pipe differences stay.
     clean = [v['cents'] for v in report.values() if v.get('cents') is not None and v['spread'] < 12]
+    if not clean:  # an unequal temperament (meantone) spreads every rank: use them all
+        clean = [v['cents'] for v in report.values() if v.get('cents') is not None]
     tune = round(float(np.median(clean)), 1) if clean else 0.0
     print('organ pitch offset', tune, 'cents from', len(clean), 'ranks', flush=True)
     for rank, r in list(ranks.items()):
