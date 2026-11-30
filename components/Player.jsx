@@ -388,9 +388,6 @@ export default function Player({ id }) {
             aria-label={`Memory ${n}`} onClick={() => memory(n)}>{n}</button>
         ))}
         <button type="button" className="chip" onClick={() => preset('off', [])}>Cancel all</button>
-        <span className="sep" />
-        <button type="button" className={`chip ${tuneLevels ? 'on' : ''}`} aria-pressed={tuneLevels} title="Show a level slider under each stop"
-          onClick={() => setTuneLevels(!tuneLevels)}>Stop levels</button>
         {setting && <span className="hint">Choose a number to save the current stops.</span>}
       </section>
 
@@ -405,6 +402,8 @@ export default function Player({ id }) {
           title="Your lowest note also plays the pedal" onClick={() => setAutoPedal(!autoPedal)}>Auto pedal</button>}
         {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
           onPointerLeave={() => pedalDown(false)}>Sustain (hold, or Space)</button>}
+        <button type="button" className={`chip ${tuneLevels ? 'on' : ''}`} aria-pressed={tuneLevels} title="Show a level slider under each stop"
+          onClick={() => setTuneLevels(!tuneLevels)}>Stop levels</button>
         <label className="select">Transpose
           <select value={transpose} onChange={(e) => { releaseAll(); setTranspose(Number(e.target.value)); }}>
             {Array.from({ length: 13 }, (_, i) => i - 6).map((n) => <option key={n} value={n}>{n > 0 ? `+${n}` : n}</option>)}
