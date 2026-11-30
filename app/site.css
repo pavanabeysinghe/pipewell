@@ -275,3 +275,9 @@ footer.site a { color: var(--band-strong); text-decoration-color: var(--band-acc
   .player > .controls { order: 4; }
   .player > .midi { order: 5; }
 }
+
+/* Sheet music: Scan Cleaner's practice tool in a frame, playing on this organ */
+.sheet { display: flex; flex-direction: column; gap: 14px; }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head > div { flex: 1 1 320px; }
+.sheet-frame { display: block; width: 100%; border: 0; border-radius: var(--r-m); background: var(--paper); }

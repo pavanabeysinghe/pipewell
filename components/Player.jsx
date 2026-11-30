@@ -13,6 +13,12 @@ import Keyboard from './Keyboard';
 const LOWER = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma', 'KeyL', 'Period', 'Semicolon', 'Slash'];
 const UPPER = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI', 'Digit9', 'KeyO', 'Digit0', 'KeyP'];
 
+// Sheet music: Scan Cleaner's practice tool (pavan.website, the sister site) reads a PDF, photos or a
+// MusicXML file on the device, in a frame on this page, and sends the notes here as MIDI messages, each
+// with how long until it should sound. They play on the first manual with the stops that are drawn.
+const SCORE_SITE = 'https://pavan.website';
+const SCORE_URL = `${SCORE_SITE}/practice?embed=pipewell`;
+
 const stored = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
@@ -199,6 +205,60 @@ export default function Player({ id }) {
     changed();
     return stop;
   }, [inst, update]);
+
+  // Sheet music from the frame (see SCORE_SITE): notes, clicks for the count-in and metronome, and the
+  // frame's height so it fits without a scroll bar of its own.
+  const [sheet, setSheet] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState(560);
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const manual = inst.divisions.find((d) => !d.pedal) || inst.divisions[0];
+    const sounding = new Map(); // pitch -> [division, note], so a note-off finds its key
+    const waiting = new Set();
+    const click = (strong) => {
+      const ctx = engine().ctx;
+      if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'square'; o.frequency.value = strong ? 1568 : 1046;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(strong ? 0.09 : 0.06, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.05);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+    };
+    const play = (bytes) => {
+      const m = parse(bytes);
+      if (!m) return;
+      if (m.kind === 'control') {
+        if (m.control === 123 || m.control === 120) { sounding.clear(); releaseAll(); }
+        return;
+      }
+      if (m.channel === 9) { if (m.kind === 'on') click(m.note === 76); return; }
+      if (m.kind === 'on') {
+        if (sounding.has(m.note)) up(...sounding.get(m.note));
+        let note = m.note + live.current.transpose;
+        while (note < manual.range[0]) note += 12;
+        while (note > manual.range[1]) note -= 12;
+        sounding.set(m.note, [manual.id, note]);
+        down(manual.id, note);
+      } else if (sounding.has(m.note)) {
+        up(...sounding.get(m.note));
+        sounding.delete(m.note);
+      }
+    };
+    const onMessage = (e) => {
+      if (e.origin !== SCORE_SITE || !e.data || typeof e.data !== 'object') return;
+      const { type, bytes, delay, height } = e.data;
+      if (type === 'scancleaner-height' && height > 0) setSheetHeight(Math.min(6000, Math.max(320, Math.ceil(height))));
+      if (type !== 'scancleaner-midi' || !Array.isArray(bytes)) return;
+      engine().start();
+      const t = setTimeout(() => { waiting.delete(t); play(bytes); }, Math.min(2000, Math.max(0, Number(delay) || 0)));
+      waiting.add(t);
+    };
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      waiting.forEach(clearTimeout);
+      if (sounding.size) releaseAll();
+    };
+  }, [sheet, inst, down, up, releaseAll]);
 
   // Silence everything when leaving the page.
   useEffect(() => () => {
@@ -437,6 +497,21 @@ export default function Player({ id }) {
           Play with the mouse, touch, or your computer keys (Z to M and Q to P rows). Key colours:{' '}
           <span className="played-text">gold played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
         </p>
+      </section>
+
+      <section className="card sheet" aria-labelledby="sheet-title">
+        <div className="sheet-head">
+          <div>
+            <h2 id="sheet-title">Sheet music</h2>
+            <p>Add a PDF, photos or a MusicXML file. <a href={`${SCORE_SITE}/practice`}>Scan Cleaner</a> reads the score on your device, nothing is uploaded, and it plays here with the stops you have drawn. Turn on Auto pedal for the bass.</p>
+          </div>
+          <button type="button" className={`chip ${sheet ? 'on' : ''}`} aria-expanded={sheet} aria-controls="sheet-frame"
+            onClick={() => { engine().start(); setSheet(!sheet); }}>{sheet ? 'Close sheet music' : 'Play sheet music'}</button>
+        </div>
+        {sheet && (
+          <iframe id="sheet-frame" className="sheet-frame" src={SCORE_URL} title="Scan Cleaner: read and play a score"
+            style={{ height: sheetHeight }} allow="camera; microphone; fullscreen; screen-wake-lock" />
+        )}
       </section>
 
       <section className="card midi" aria-label="MIDI keyboard">
