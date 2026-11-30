@@ -213,7 +213,8 @@ def stops(cp, base):
                 m = re.search(r'(\d{3})-', os.path.basename(p.replace('\\', '/')))
                 key = int(m.group(1)) if m else manual_first + first - 1 + n - start
                 pipes[key] = os.path.join(base, p.replace('\\', os.sep).lstrip('.' + os.sep))
-        if pipes:
+        # Pipe stops only: skip action, stop and blower noises and single-sample effects.
+        if len(pipes) >= 8 and not any('noise' in p.lower() for p in pipes.values()):
             found.setdefault(name, {}).update(pipes)
     return found
 
