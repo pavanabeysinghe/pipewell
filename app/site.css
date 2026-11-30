@@ -231,3 +231,6 @@ footer.site a { color: var(--band-strong); text-decoration-color: var(--band-acc
   .controls { padding: 12px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* keyboard speakers */
+.midi .speakers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex-basis: 100%; order: 3; }

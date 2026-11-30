@@ -5,6 +5,7 @@ import { engine } from '../lib/engine';
 import { route } from '../lib/routing';
 import { DEMOS, schedule } from '../lib/demos';
 import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
+import { midiOut, PROGRAM, sounding as pitchOf } from '../lib/midiout';
 import Keyboard from './Keyboard';
 
 // Computer keys: the lower rows play the first manual, the upper rows the second (or an octave higher).
@@ -43,6 +44,9 @@ export default function Player({ id }) {
   const timers = useRef([]);
   const access = useRef(null);
   const live = useRef({});
+  const sent = useRef(new Set()); // pitches now held down on the keyboard's own speakers
+  const local = useRef(new Map()); // keys held on the keyboard that is also the speakers: it sounds them itself
+  const [speakers, setSpeakers] = useState({ want: false, name: '' });
 
   const update = useCallback(() => {
     const { on, autoPedal, levels } = live.current;
@@ -51,7 +55,24 @@ export default function Player({ id }) {
     for (const voice of result.voices.values()) {
       voice.stop = { ...voice.stop, vol: voice.stop.vol * (levels[voice.stop.id] ?? 1) };
     }
-    engine().sync(result.voices, new Set(inst.divisions.filter((d) => d.enclosed).map((d) => d.id)));
+    const enclosed = new Set(inst.divisions.filter((d) => d.enclosed).map((d) => d.id));
+    if (midiOut.port()) {
+      // Keyboard speakers: the drawn stops and couplers decide which pitches the keyboard plays.
+      // A key pressed on that keyboard already sounds there, so it is not sent back.
+      engine().sync(new Map(), enclosed);
+      const skip = new Set(local.current.values());
+      const want = new Set();
+      for (const v of result.voices.values()) {
+        const p = pitchOf(v.midi, v.stop.footage);
+        if (p >= 0 && p <= 127 && !skip.has(p)) want.add(p);
+      }
+      for (const p of sent.current) if (!want.has(p)) midiOut.send([0x80, p, 0]);
+      for (const p of want) if (!sent.current.has(p)) midiOut.send([0x90, p, 96]);
+      sent.current = want;
+    } else {
+      if (sent.current.size) { midiOut.panic(); sent.current = new Set(); }
+      engine().sync(result.voices, enclosed);
+    }
     setLit(result.lit);
   }, [inst]);
 
@@ -152,15 +173,43 @@ export default function Player({ id }) {
     };
   }, [inst, down, up, pedalDown, releaseAll, stopDemo]);
 
+  // Keyboard speakers: reconnect if it was on before, and choose a matching voice on the keyboard.
+  useEffect(() => {
+    const changed = () => {
+      setSpeakers({ want: midiOut.on(), name: midiOut.port() ? midiOut.name() : '' });
+      if (midiOut.port()) midiOut.send([0xc0, PROGRAM[inst.type] ?? 19]);
+      sent.current = new Set();
+      update();
+    };
+    const stop = midiOut.listen(changed);
+    midiOut.restore();
+    changed();
+    return stop;
+  }, [inst, update]);
+
   // Silence everything when leaving the page.
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);
     engine().stopAll();
+    if (sent.current.size) midiOut.panic();
     if (access.current) {
       access.current.onstatechange = null;
       access.current.inputs.forEach((input) => (input.onmidimessage = null));
     }
   }, []);
+
+  // The keyboard being played is the one whose speakers are in use (USB names its input and output alike).
+  const sameDevice = (device) => {
+    const out = midiOut.port();
+    if (!out) return false;
+    const a = (out.name || '').toLowerCase(), b = (device || '').toLowerCase();
+    return Boolean(a && b) && (a === b || a.includes(b) || b.includes(a));
+  };
+
+  async function toggleSpeakers() {
+    engine().start();
+    try { await midiOut.set(!midiOut.on()); } catch { setSpeakers({ want: false, name: '', failed: true }); }
+  }
 
   async function connectMidi() {
     engine().start();
@@ -201,8 +250,10 @@ export default function Player({ id }) {
               const range = inst.divisions.find((d) => d.id === division)?.range;
               if (!range || note < range[0] || note > range[1] || sounding.has(key)) return;
               sounding.set(key, [division, note]);
+              if (sameDevice(device)) local.current.set(key, m.note);
               down(division, note);
             } else if (sounding.has(key)) {
+              local.current.delete(key);
               up(...sounding.get(key));
               sounding.delete(key);
             }
@@ -210,7 +261,7 @@ export default function Player({ id }) {
         });
         setMidi({ state: 'on', inputs: [...midiAccess.inputs.values()].map((i) => i.name) });
       };
-      midiAccess.onstatechange = () => { releaseAll(); sounding.clear(); listen(); };
+      midiAccess.onstatechange = () => { releaseAll(); sounding.clear(); local.current.clear(); listen(); };
       listen();
     } catch {
       setMidi({ state: 'denied', inputs: [] });
@@ -368,6 +419,16 @@ export default function Player({ id }) {
             {midi.state === 'on' && (midi.inputs.length ? `Connected: ${midi.inputs.join(', ')}` : 'No device found yet. Plug one in.')}
           </p>
         </div>
+        {midiOut.supported() && (
+          <div className="speakers">
+            <button type="button" className={`chip ${speakers.want ? 'on' : ''}`} aria-pressed={speakers.want} onClick={toggleSpeakers}>Keyboard speakers</button>
+            <span className="hint" role="status">
+              {speakers.failed ? 'MIDI access was not allowed.'
+                : !speakers.want ? 'Play through a USB keyboard’s own speakers instead of this device.'
+                : speakers.name ? `Playing through ${speakers.name}.` : 'No keyboard found. Connect one by USB.'}
+            </span>
+          </div>
+        )}
         {midi.state !== 'on' ? <button type="button" className="chip" onClick={connectMidi}>Connect MIDI</button> : (
           <ul>
             {inst.divisions.map((d) => (
