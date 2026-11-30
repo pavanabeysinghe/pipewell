@@ -1,0 +1,266 @@
+{
+ "pedsubbas16": {
+  "stop": "Subbas 16'",
+  "notes": 10,
+  "made_loops": 10,
+  "cents": null,
+  "spread": null,
+  "kb": 536
+ },
+ "pedprincipal8": {
+  "stop": "Principal 8'",
+  "notes": 10,
+  "made_loops": 9,
+  "cents": 8.2,
+  "spread": 1.1,
+  "kb": 596
+ },
+ "pedgedakt8": {
+  "stop": "Gedakt 8'",
+  "notes": 10,
+  "made_loops": 7,
+  "cents": 8.1,
+  "spread": 3.3,
+  "kb": 553
+ },
+ "pedoktava4": {
+  "stop": "Oktava 4'",
+  "notes": 10,
+  "made_loops": 7,
+  "cents": 7.9,
+  "spread": 0.4,
+  "kb": 594
+ },
+ "pednachthorn2": {
+  "stop": "Nachthorn 2'",
+  "notes": 10,
+  "made_loops": 0,
+  "cents": 7.9,
+  "spread": 0.1,
+  "kb": 603
+ },
+ "pedrauschpfeife": {
+  "stop": "Rauschpfeife IV",
+  "notes": 10,
+  "made_loops": 8,
+  "cents": 7.3,
+  "spread": 0.7,
+  "kb": 592
+ },
+ "pedbasun16": {
+  "stop": "Basun 16'",
+  "notes": 10,
+  "made_loops": 8,
+  "cents": null,
+  "spread": null,
+  "kb": 600
+ },
+ "pedtrumpet4": {
+  "stop": "Trumpet 4'",
+  "notes": 10,
+  "made_loops": 1,
+  "cents": 7.9,
+  "spread": 0.2,
+  "kb": 653
+ },
+ "hvprincipal8": {
+  "stop": "Principal 8' (HVPrincipal8)",
+  "notes": 19,
+  "made_loops": 17,
+  "cents": 7.6,
+  "spread": 0.7,
+  "kb": 1145
+ },
+ "hvgedakt8": {
+  "stop": "Gedakt 8' (HVGedakt8)",
+  "notes": 19,
+  "made_loops": 18,
+  "cents": 7.6,
+  "spread": 0.8,
+  "kb": 1073
+ },
+ "hvoktava4": {
+  "stop": "Oktava 4' (HVOktava4)",
+  "notes": 19,
+  "made_loops": 15,
+  "cents": 7.3,
+  "spread": 1.0,
+  "kb": 1150
+ },
+ "hvrorflojt4": {
+  "stop": "R\u00f6rfl\u00f6jt 4'",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": 7.7,
+  "spread": 0.6,
+  "kb": 1097
+ },
+ "hvoktava2": {
+  "stop": "Oktava 2'",
+  "notes": 19,
+  "made_loops": 15,
+  "cents": 7.5,
+  "spread": 2.0,
+  "kb": 1127
+ },
+ "hvsesquialtera": {
+  "stop": "Sesquialtera II",
+  "notes": 19,
+  "made_loops": 8,
+  "cents": 5.9,
+  "spread": 1.6,
+  "kb": 1179
+ },
+ "hvmixtur": {
+  "stop": "Mixtur V",
+  "notes": 19,
+  "made_loops": 16,
+  "cents": 4.6,
+  "spread": 1.3,
+  "kb": 1184
+ },
+ "hvtrumpet8": {
+  "stop": "Trumpet 8'",
+  "notes": 19,
+  "made_loops": 18,
+  "cents": 8.0,
+  "spread": 0.7,
+  "kb": 1151
+ },
+ "svsalicional8": {
+  "stop": "Salicional 8'",
+  "notes": 19,
+  "made_loops": 16,
+  "cents": 7.0,
+  "spread": 1.1,
+  "kb": 1146
+ },
+ "svrorflojt8": {
+  "stop": "R\u00f6rfl\u00f6jt 8'",
+  "notes": 19,
+  "made_loops": 16,
+  "cents": 7.3,
+  "spread": 1.4,
+  "kb": 1037
+ },
+ "svprincipal4": {
+  "stop": "Principal 4'",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": 7.4,
+  "spread": 1.1,
+  "kb": 1111
+ },
+ "svhalflojt4": {
+  "stop": "H\u00e5lfl\u00f6jt 4'",
+  "notes": 19,
+  "made_loops": 12,
+  "cents": 6.8,
+  "spread": 1.2,
+  "kb": 1167
+ },
+ "svters135": {
+  "stop": "Ters 1 3/5'",
+  "notes": 19,
+  "made_loops": 6,
+  "cents": 7.4,
+  "spread": 0.9,
+  "kb": 979
+ },
+ "svvaldflojt2": {
+  "stop": "Waldfl\u00f6jt 2'",
+  "notes": 19,
+  "made_loops": 6,
+  "cents": 7.0,
+  "spread": 1.7,
+  "kb": 1068
+ },
+ "svseptima117": {
+  "stop": "Septima 1 1/7'",
+  "notes": 19,
+  "made_loops": 2,
+  "cents": 7.7,
+  "spread": 0.7,
+  "kb": 1091
+ },
+ "svkvinta113": {
+  "stop": "Nasat 1 1/3'",
+  "notes": 19,
+  "made_loops": 4,
+  "cents": 7.3,
+  "spread": 1.0,
+  "kb": 960
+ },
+ "svscharff": {
+  "stop": "Scharf III",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 7.7,
+  "spread": 0.9,
+  "kb": 1076
+ },
+ "svskalmeja8": {
+  "stop": "Skalmeja 8'",
+  "notes": 19,
+  "made_loops": 12,
+  "cents": 7.6,
+  "spread": 0.8,
+  "kb": 1168
+ },
+ "posgedakt8": {
+  "stop": "Gedakt 8' (POSGedakt8)",
+  "notes": 19,
+  "made_loops": 11,
+  "cents": 8.5,
+  "spread": 1.1,
+  "kb": 1056
+ },
+ "poskoppelflojt4": {
+  "stop": "Koppelfl\u00f6jt 4'",
+  "notes": 19,
+  "made_loops": 9,
+  "cents": 7.1,
+  "spread": 1.3,
+  "kb": 1121
+ },
+ "poskvinta223": {
+  "stop": "R\u00f6rkvint 2 2/3'",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 7.8,
+  "spread": 1.1,
+  "kb": 1082
+ },
+ "posprincipal2": {
+  "stop": "Principal 2'",
+  "notes": 19,
+  "made_loops": 7,
+  "cents": 7.7,
+  "spread": 0.9,
+  "kb": 1095
+ },
+ "posoktava1": {
+  "stop": "Oktava 1'",
+  "notes": 19,
+  "made_loops": 3,
+  "cents": 7.0,
+  "spread": 1.1,
+  "kb": 1099
+ },
+ "poscymbel": {
+  "stop": "Cymbel II",
+  "notes": 19,
+  "made_loops": 6,
+  "cents": 6.4,
+  "spread": 0.9,
+  "kb": 1112
+ },
+ "poskrummhorn8": {
+  "stop": "Krumhorn 8'",
+  "notes": 19,
+  "made_loops": 14,
+  "cents": 7.4,
+  "spread": 1.2,
+  "kb": 1107
+ }
+}

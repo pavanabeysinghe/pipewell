@@ -1,0 +1,50 @@
+{
+ "subbas16": {
+  "stop": "Subbas 16'",
+  "notes": 9,
+  "made_loops": 9,
+  "cents": null,
+  "spread": null,
+  "kb": 466
+ },
+ "salicional8": {
+  "stop": "Salicional 8'",
+  "notes": 15,
+  "made_loops": 3,
+  "cents": -0.2,
+  "spread": 1.5,
+  "kb": 633
+ },
+ "gedackt8": {
+  "stop": "Gedackt 8'",
+  "notes": 19,
+  "made_loops": 0,
+  "cents": -2.4,
+  "spread": 1.1,
+  "kb": 858
+ },
+ "voixceleste8": {
+  "stop": "Voix Celeste 8'",
+  "notes": 15,
+  "made_loops": 2,
+  "cents": 10.3,
+  "spread": 0.3,
+  "kb": 665
+ },
+ "rorflojt4": {
+  "stop": "R\u00f6rfl\u00f6jt 4'",
+  "notes": 19,
+  "made_loops": 1,
+  "cents": -2.7,
+  "spread": 0.3,
+  "kb": 881
+ },
+ "principal2": {
+  "stop": "Principal 2'",
+  "notes": 19,
+  "made_loops": 0,
+  "cents": -2.7,
+  "spread": 0.4,
+  "kb": 854
+ }
+}

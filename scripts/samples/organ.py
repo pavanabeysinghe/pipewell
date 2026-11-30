@@ -142,8 +142,10 @@ def made_loop(a, onset):
         if c > best:
             best, le = c, cand
     a = a.copy()
-    t = np.linspace(0, np.pi / 2, x, dtype='float32')[:, None]
-    a[le - x:le] = a[le - x:le] * np.cos(t) + a[ls - x:ls] * np.sin(t)
+    # The two ends are matched (in phase), so an equal-gain fade keeps the level flat; an
+    # equal-power fade would swell by up to 3 dB at every pass through the loop.
+    t = np.linspace(0, 1, x, dtype='float32')[:, None]
+    a[le - x:le] = a[le - x:le] * (1 - t) + a[ls - x:ls] * t
     return (ls, le), a
 
 
