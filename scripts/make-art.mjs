@@ -28,12 +28,12 @@ save('hall',
 
 // Tonewheel organ: a wooden console on a dim club stage, drawbars up top and a rotary cabinet beside it.
 save('tonewheel',
-  grad('club', [[0, '#1a0f22'], [0.6, '#3a1d33'], [1, '#2a1520']]) +
+  grad('club', [[0, '#1a1918'], [0.6, '#33302b'], [1, '#24221f']]) +
   grad('wood', [[0, '#8a4f24'], [0.5, '#a8662e'], [1, '#6e3c1a']], 1, 0) +
-  grad('glow', [[0, '#d4577a66'], [1, '#d4577a00']]),
+  grad('glow', [[0, '#d9b87744'], [1, '#d9b87700']]),
   r(0, 0, W, H, 'url(#club)') +
   '<ellipse cx="300" cy="170" rx="260" ry="150" fill="url(#glow)"/>' +
-  r(0, 700, W, 200, '#24131c') + many(12, (i) => r(i * 60, 700, 2, 200, '#00000033')) +
+  r(0, 700, W, 200, '#1f1d1b') + many(12, (i) => r(i * 60, 700, 2, 200, '#00000033')) +
   // Console body
   r(70, 330, 430, 360, 'url(#wood)', 'rx="10"') + r(60, 312, 450, 34, '#5a3016', 'rx="8"') +
   r(96, 360, 378, 70, '#2b1a12', 'rx="4"') +
@@ -53,9 +53,9 @@ save('tonewheel',
 
 // Electric piano: a tine piano on its stand with a small amplifier, under a warm studio lamp.
 save('epiano',
-  grad('studio', [[0, '#21122a'], [0.55, '#4a2358'], [1, '#2a1830']]) +
+  grad('studio', [[0, '#1c1b1a'], [0.55, '#3a3630'], [1, '#262320']]) +
   grad('lid', [[0, '#c9473f'], [1, '#8e2a25']]) +
-  grad('lamp', [[0, '#f2a3b855'], [1, '#f2a3b800']]),
+  grad('lamp', [[0, '#f3e2bd44'], [1, '#f3e2bd00']]),
   r(0, 0, W, H, 'url(#studio)') +
   '<path d="M360 0 L180 520 L540 520 Z" fill="url(#lamp)"/>' + r(352, 0, 16, 60, '#120a14') + '<ellipse cx="360" cy="66" rx="44" ry="16" fill="#2a1a2c"/>' +
   r(0, 720, W, 180, '#1c1020') + many(8, (i) => r(0, 730 + i * 22, W, 2, '#ffffff0a')) +
@@ -68,9 +68,9 @@ save('epiano',
   '<path d="M150 552 L110 720 M570 552 L610 720 M150 552 L610 720 M570 552 L110 720" stroke="#0e0a0f" stroke-width="12" stroke-linecap="round"/>' +
   // Amplifier
   r(500, 600, 150, 120, '#2a2026', 'rx="8"') + r(512, 612, 126, 76, '#3c2f36', 'rx="4"') +
-  many(6, (i) => r(516, 618 + i * 12, 118, 4, '#251c22')) + many(4, (i) => `<circle cx="${528 + i * 30}" cy="704" r="5" fill="#d4577a"/>`));
+  many(6, (i) => r(516, 618 + i * 12, 118, 4, '#251c22')) + many(4, (i) => `<circle cx="${528 + i * 30}" cy="704" r="5" fill="#d9b877"/>`));
 
 // The harpsichord, chapel, piano and synth pictures are kept as finished files in public/art.
 
-// App icon: plum tile, rose pipes.
-writeFileSync('public/icons/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#3D1E4A"/><path d="M128 392V232M192 392V160M256 392V104M320 392V160M384 392V232M96 400h320" stroke="#F2A3B8" stroke-width="34" stroke-linecap="round" fill="none"/></svg>');
+// App icon: graphite tile, brass pipes.
+writeFileSync('public/icons/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#262523"/><path d="M128 392V232M192 392V160M256 392V104M320 392V160M384 392V232M96 400h320" stroke="#D9B877" stroke-width="34" stroke-linecap="round" fill="none"/></svg>');

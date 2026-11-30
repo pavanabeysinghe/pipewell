@@ -39,6 +39,7 @@ export default function Player({ id }) {
   const [midi, setMidi] = useState({ state: 'off', inputs: [] });
   const [mapping, setMapping] = useState(() => loadMappings()[inst.id] || {});
   const [learning, setLearning] = useState(null);
+  const [tuneLevels, setTuneLevels] = useState(Boolean(saved.tuneLevels)); // show a level slider under each stop
 
   const held = useRef(new Map()); // division -> Map(note -> number of things holding it)
   const sustained = useRef(new Set()); // "division:note" released while the sustain pedal was down
@@ -132,8 +133,8 @@ export default function Player({ id }) {
     live.current = { on, autoPedal, levels, transpose, mapping, learning, shift };
     engine().apply(settings);
     update();
-    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift });
-  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, inst, update]);
+    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift, tuneLevels });
+  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, tuneLevels, inst, update]);
 
   // Recorded stops: fetch the samples for whatever is drawn, and show how far loading has got.
   const [loading, setLoading] = useState(null);
@@ -330,7 +331,8 @@ export default function Player({ id }) {
           )}
           {loading?.failed > 0 && <p className="hint" role="status">Some recordings could not load, so those stops are synthesised. Check your connection.</p>}
         </div>
-        <div className="demos">
+        <div className="demos" role="group" aria-label="Demo songs">
+          <span className="demos-label">Listen</span>
           {DEMOS.map((d) => (
             <button type="button" key={d.id} className={`chip ${playing === d.id ? 'on' : ''}`} title={d.composer}
               onClick={() => (playing === d.id ? stopDemo() : play(d))}>
@@ -343,18 +345,18 @@ export default function Player({ id }) {
       <section className="stops" aria-label="Stops">
         {inst.divisions.map((d) => (
           <div className="division" key={d.id}>
-            <h2>{d.name}</h2>
+            <h2>{d.name}<span className="count">{d.stops.filter((x) => on.has(x.id)).length} of {d.stops.length} on</span></h2>
             <div className="stop-grid">
               {d.stops.map((stop) => (
                 <div className="stop" key={stop.id}>
                   <button type="button" aria-pressed={on.has(stop.id)} onClick={() => toggle(stop.id)}>{stop.name}</button>
-                  <input type="range" min="0" max="1.5" step="0.05" aria-label={`${stop.name} level`} title="Stop level"
+                  {tuneLevels && <input type="range" min="0" max="1.5" step="0.05" aria-label={`${stop.name} level`} title="Stop level"
                     value={levels[stop.id] ?? 1}
                     onChange={(e) => {
                       // Restart this rank so the new level is heard at once.
                       engine().stopAll();
                       setLevels({ ...levels, [stop.id]: Number(e.target.value) });
-                    }} />
+                    }} />}
                 </div>
               ))}
             </div>
@@ -386,6 +388,9 @@ export default function Player({ id }) {
             aria-label={`Memory ${n}`} onClick={() => memory(n)}>{n}</button>
         ))}
         <button type="button" className="chip" onClick={() => preset('off', [])}>Cancel all</button>
+        <span className="sep" />
+        <button type="button" className={`chip ${tuneLevels ? 'on' : ''}`} aria-pressed={tuneLevels} title="Show a level slider under each stop"
+          onClick={() => setTuneLevels(!tuneLevels)}>Stop levels</button>
         {setting && <span className="hint">Choose a number to save the current stops.</span>}
       </section>
 
@@ -431,7 +436,7 @@ export default function Player({ id }) {
           ))}
         <p className="hint">
           Play with the mouse, touch, or your computer keys (Z to M and Q to P rows). Key colours:{' '}
-          <span className="played-text">rose played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
+          <span className="played-text">gold played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
         </p>
       </section>
 
