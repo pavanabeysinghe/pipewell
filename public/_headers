@@ -2,6 +2,12 @@
   Cache-Control: public, max-age=31536000, immutable
 /samples/:set/*
   Cache-Control: public, max-age=31536000, immutable
+# Other sites may play the recorded instruments (Scan Cleaner's score playback at pavan.website):
+# the index files, the recordings and catalog.json (written by scripts/make-catalog.mjs).
+/samples/*
+  Access-Control-Allow-Origin: *
+/samples/catalog.json
+  Cache-Control: public, max-age=3600
 /sw.js
   Cache-Control: no-cache
 /*

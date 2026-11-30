@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build && node scripts/make-sw.mjs",
+    "build": "next build && node scripts/make-sw.mjs && node scripts/make-catalog.mjs",
     "art": "node scripts/make-art.mjs",
     "test": "node scripts/test-engine.mjs"
   },
