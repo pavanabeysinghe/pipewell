@@ -225,6 +225,87 @@ b += R(262, 552, 196, 8, W) + R(262, 626, 196, 10, W)
 b += R(0, 640, 720, 260, '#3c3a36')
 files['notre-dame'] = svg(d, b0 + group(wide(b), 18, 640))
 
+# Görlitz: the Sun Organ's baroque case, dark wood and gold, with its famous "suns": round fans of pipes radiating from a gilded hub.
+d = lg('wall', [(0, '#f1ede4'), (1, '#d8d0c0')]) + lg('gold', [(0, '#f0cf72'), (1, '#a8781e')], 1, 0) + lg('wood', [(0, '#3e2a1a'), (1, '#24170d')]) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#wall)') + P('M0 0 H720 V120 Q360 40 0 120Z', '#e6dfd0')
+b = ''
+G = 'url(#gold)'
+Wd = 'url(#wood)'
+def sun(cx, cy, r, n):
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r + 6}" fill="#1a110a"/>'
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
+        s += P(f'M{cx} {cy} L{x2:.1f} {y2:.1f}', 'none', f' stroke="url(#pipe)" stroke-width="{max(3, r * 0.16):.1f}" stroke-linecap="round"')
+    s += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.32:.1f}" fill="{G}"/><circle cx="{cx}" cy="{cy}" r="{r * 0.14:.1f}" fill="#8a5c14"/>'
+    return s
+b += R(150, 170, 420, 400, Wd)
+b += pipes(176, 520, 368, 17, arc(17, 440, 420), foot=34)
+b += sun(360, 270, 78, 22)
+b += sun(232, 220, 46, 16) + sun(488, 220, 46, 16)
+b += sun(212, 340, 34, 14) + sun(508, 340, 34, 14) + sun(270, 400, 26, 12) + sun(450, 400, 26, 12)
+b += P('M150 170 C200 110 300 120 360 150 C420 120 520 110 570 170Z', G)
+b += P('M150 170 C120 230 120 420 150 570 h-24 C96 420 96 230 126 160z', G) + P('M570 170 C600 230 600 420 570 570 h24 C624 420 624 230 594 160z', G)
+b += f'<circle cx="360" cy="118" r="18" fill="{G}"/>' + R(140, 566, 440, 22, G) + R(130, 588, 460, 40, Wd)
+b += R(0, 640, 720, 260, '#bfb39c') + R(0, 640, 720, 6, '#9c8f76')
+b = b.replace('height="260"', 'height="900"')
+files['goerlitz'] = svg(d, b0 + group(wide(b), 110, 600))
+
+# Lüdingworth: a village church with a painted wooden barrel vault; the Schnitger case in green and red with gilded flats, Rückpositiv in front.
+d = lg('vault', [(0, '#3d5f7a'), (1, '#7d9db2')]) + lg('case', [(0, '#3f6a4a'), (1, '#28452f')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#vault)')
+for x in range(-20, 760, 48):
+    b0 += P(f'M{x} 0 Q{x + 24} 40 {x} 520', 'none', ' stroke="#2c4a60" stroke-width="3"')
+for k in range(30):
+    b0 += f'<circle cx="{(k * 137) % 720}" cy="{30 + (k * 71) % 300}" r="5" fill="#e8d28a"/>'
+b0 += R(0, 520, 720, 380, '#efe9dc')
+b = ''
+C = 'url(#case)'
+Rd = '#9c2f25'
+Gd = '#d6b04c'
+def gtower(x, w, top, bottom, n):
+    s = R(x, top, w, bottom - top, '#1d2a20') + pipes(x + 6, bottom - 44, w - 12, n, vee(n, top + 30, top + 16), foot=36)
+    s += P(f'M{x - 8} {top} h{w + 16} l-{(w + 16) / 2:g} -30z', Rd) + R(x - 8, top - 4, w + 16, 8, Gd)
+    s += R(x - 6, top, 8, bottom - top, C) + R(x + w - 2, top, 8, bottom - top, C) + R(x - 8, bottom, w + 16, 12, Rd)
+    return s
+b += R(190, 200, 340, 220, '#1d2a20')
+b += pipes(262, 360, 70, 5, flat(250), foot=30) + pipes(388, 360, 70, 5, flat(250), foot=30)
+b += gtower(196, 62, 210, 410, 5) + gtower(462, 62, 210, 410, 5) + gtower(324, 72, 160, 410, 5)
+b += R(170, 420, 380, 26, Rd) + R(170, 446, 380, 6, Gd)
+b += R(268, 470, 184, 110, C) + pipes(282, 540, 156, 9, arc(9, 500, 486), foot=24)
+b += R(262, 462, 196, 10, Rd) + R(262, 580, 196, 12, Rd)
+b += P('M190 200 c-40 20 -46 90 -20 140 c6 -30 14 -46 20 -46z', Gd) + P('M530 200 c40 20 46 90 20 140 c-6 -30 -14 -46 -20 -46z', Gd)
+b += R(0, 600, 720, 300, '#8a6a46')
+for y in range(620, 900, 40):
+    b += R(0, y, 720, 6, '#6e5236')
+b = b.replace('height="300"', 'height="900"')
+files['luedingworth'] = svg(d, b0 + group(wide(b), 100, 620))
+
+# Noordbroek: a whitewashed brick church with a pointed vault; Schnitger's oak case of 1696 with a tall pointed centre tower and carved wings.
+d = lg('wall', [(0, '#ebe6dc'), (1, '#c9bfae')]) + lg('oak', [(0, '#7a5530'), (1, '#4e3418')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#wall)') + P('M0 0 H720 V200 Q360 -60 0 200Z', '#d8d0c2')
+b0 += P('M60 900 V300 Q360 40 660 300 V900', 'none', ' stroke="#b8ac98" stroke-width="10"')
+b = ''
+O = 'url(#oak)'
+Cv = '#c9a35a'
+def ntower(x, w, top, bottom, n, point=False):
+    s = R(x, top, w, bottom - top, '#2a1c10') + pipes(x + 6, bottom - 46, w - 12, n, arc(n, top + 28, top + 16), foot=38)
+    s += R(x - 6, top, 8, bottom - top, O) + R(x + w - 2, top, 8, bottom - top, O) + R(x - 8, bottom, w + 16, 14, O)
+    if point:
+        s += P(f'M{x - 10} {top} h{w + 20} l-{(w + 20) / 2:g} -70z', O) + f'<circle cx="{x + w / 2:g}" cy="{top - 76}" r="10" fill="{Cv}"/>'
+    else:
+        s += R(x - 10, top - 14, w + 20, 16, O) + R(x - 10, top - 18, w + 20, 4, Cv)
+    return s
+b += R(206, 230, 308, 200, '#2a1c10')
+b += pipes(280, 370, 50, 4, rise(4, 280, 250, False), foot=36) + pipes(390, 370, 50, 4, rise(4, 280, 250, True), foot=36)
+b += ntower(206, 70, 230, 420, 5) + ntower(444, 70, 230, 420, 5) + ntower(326, 68, 190, 430, 5, point=True)
+b += P('M206 240 c-56 26 -64 120 -30 176 c8 -40 18 -60 30 -60z', Cv) + P('M514 240 c56 26 64 120 30 176 c-8 -40 -18 -60 -30 -60z', Cv)
+b += R(150, 444, 420, 30, '#3a2a1c') + R(150, 444, 420, 5, Cv)
+b += R(290, 490, 140, 100, O) + pipes(302, 556, 116, 7, vee(7, 514, 500), foot=24) + R(282, 482, 156, 10, O) + R(282, 590, 156, 12, O)
+b += R(0, 620, 720, 280, '#9a8a72')
+b = b.replace('height="280"', 'height="900"')
+files['noordbroek'] = svg(d, b0 + group(wide(b), 130, 600))
+
 for name, s in files.items():
     open(OUT + name + '.svg', 'w').write(s)
     print(name, len(s))

@@ -156,6 +156,15 @@ def made_loop(a, onset):
     return (ls, le), a
 
 
+def dies_away(x):
+    """True when a release tail is at least 8 dB quieter at 0.5 to 0.6 s than in its first 0.1 s."""
+    r = pack.RATE
+    if len(x) < int(0.6 * r):
+        return True
+    rms = lambda y: float(np.sqrt(np.mean(np.square(y)))) + 1e-9
+    return rms(x[int(0.5 * r):int(0.6 * r)]) < rms(x[:int(0.1 * r)]) * 10 ** (-8 / 20)
+
+
 def pipe(path):
     loops, cue, wv = markers(path)
     a = decode(path, wv)
@@ -173,12 +182,16 @@ def pipe(path):
         made = True
         if loop is None:
             loop = min(loops, key=lambda l: l[1]) if loops else None
-    release = None
+    # The release: after the cue point, else the pipe's separate release file. Some Hauptwerk attack files
+    # carry a cue that is not a release marker, so a tail that has not died away after half a second is
+    # held tone, not a release: try the other source, and keep no release rather than a held one.
+    cands = []
     if cue and cue < len(a):
-        release = pack.fade_out(a[cue:cue + int(RELEASE * pack.RATE)], 0.5)
-    elif path in RELEASE_FILES and os.path.exists(RELEASE_FILES[path]):
+        cands.append(a[cue:cue + int(RELEASE * pack.RATE)])
+    if path in RELEASE_FILES and os.path.exists(RELEASE_FILES[path]):
         rel = RELEASE_FILES[path]
-        release = pack.fade_out(decode(rel, markers(rel)[2])[:int(RELEASE * pack.RATE)], 0.5)
+        cands.append(decode(rel, markers(rel)[2])[:int(RELEASE * pack.RATE)])
+    release = next((pack.fade_out(c, 0.5) for c in cands if dies_away(c)), None)
     body = a[onset:]
     if loop:
         loop = (loop[0] - onset, loop[1] - onset)
