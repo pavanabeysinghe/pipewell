@@ -1,0 +1,226 @@
+{
+ "chamadego8": {
+  "stop": "Chamade 8",
+  "notes": 20,
+  "made_loops": 2,
+  "cents": -23.5,
+  "spread": 0.3,
+  "kb": 1931
+ },
+ "bourdon8": {
+  "stop": "Bourdon 8",
+  "notes": 20,
+  "made_loops": 5,
+  "cents": -25.2,
+  "spread": 0.9,
+  "kb": 1802
+ },
+ "doublette2": {
+  "stop": "Doublette 2",
+  "notes": 20,
+  "made_loops": 12,
+  "cents": -25.5,
+  "spread": 0.7,
+  "kb": 1548
+ },
+ "nasard223": {
+  "stop": "Quinte 2 2/3",
+  "notes": 20,
+  "made_loops": 15,
+  "cents": -26.7,
+  "spread": 0.8,
+  "kb": 1432
+ },
+ "prestant4": {
+  "stop": "Prestant 4",
+  "notes": 20,
+  "made_loops": 12,
+  "cents": -26.2,
+  "spread": 0.8,
+  "kb": 1553
+ },
+ "tierce135": {
+  "stop": "Tierce 1 3/5",
+  "notes": 20,
+  "made_loops": 15,
+  "cents": -31.5,
+  "spread": 0.6,
+  "kb": 1481
+ },
+ "trompette8": {
+  "stop": "Trompette 8",
+  "notes": 20,
+  "made_loops": 19,
+  "cents": -23.4,
+  "spread": 0.5,
+  "kb": 1292
+ },
+ "fluteharmonique8": {
+  "stop": "Flute harmonique 8",
+  "notes": 20,
+  "made_loops": 11,
+  "cents": -25.2,
+  "spread": 0.9,
+  "kb": 1651
+ },
+ "montre8": {
+  "stop": "Montre 8",
+  "notes": 20,
+  "made_loops": 6,
+  "cents": -28.5,
+  "spread": 1.1,
+  "kb": 1871
+ },
+ "go-prestant4": {
+  "stop": "Prestant 4 (prestant4)",
+  "notes": 20,
+  "made_loops": 17,
+  "cents": -29.8,
+  "spread": 0.7,
+  "kb": 1380
+ },
+ "bassoon16": {
+  "stop": "Bassoon 16",
+  "notes": 12,
+  "made_loops": 7,
+  "cents": null,
+  "spread": null,
+  "kb": 974
+ },
+ "contrebasse16": {
+  "stop": "Contrebasse 16",
+  "notes": 12,
+  "made_loops": 6,
+  "cents": -31.9,
+  "spread": 2.9,
+  "kb": 1021
+ },
+ "flute8": {
+  "stop": "Flute 8",
+  "notes": 12,
+  "made_loops": 5,
+  "cents": -25.2,
+  "spread": 1.6,
+  "kb": 1056
+ },
+ "quinte513": {
+  "stop": "Quinte 5 1/3",
+  "notes": 12,
+  "made_loops": 5,
+  "cents": null,
+  "spread": null,
+  "kb": 1029
+ },
+ "bourdon16": {
+  "stop": "Bourdon 16",
+  "notes": 20,
+  "made_loops": 10,
+  "cents": null,
+  "spread": null,
+  "kb": 1706
+ },
+ "cromorne8": {
+  "stop": "Clarinette 8",
+  "notes": 20,
+  "made_loops": 4,
+  "cents": -23.2,
+  "spread": 0.5,
+  "kb": 2052
+ },
+ "bombarde16": {
+  "stop": "Bombarde 16",
+  "notes": 20,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 1626
+ },
+ "clairon4": {
+  "stop": "Clairon 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -23.2,
+  "spread": 0.7,
+  "kb": 1229
+ },
+ "rec-trompette8": {
+  "stop": "Trompette 8 (trompette8)",
+  "notes": 20,
+  "made_loops": 19,
+  "cents": -23.5,
+  "spread": 0.4,
+  "kb": 1255
+ },
+ "cymbale": {
+  "stop": "Cymbale III",
+  "notes": 20,
+  "made_loops": 4,
+  "cents": -26.9,
+  "spread": 1.0,
+  "kb": 1978
+ },
+ "fourniture": {
+  "stop": "Fourniture III",
+  "notes": 20,
+  "made_loops": 2,
+  "cents": -26.7,
+  "spread": 0.7,
+  "kb": 1966
+ },
+ "larigot113": {
+  "stop": "Larigot 1 1/3",
+  "notes": 20,
+  "made_loops": 12,
+  "cents": -27.5,
+  "spread": 0.8,
+  "kb": 1592
+ },
+ "res-prestant4": {
+  "stop": "Prestant 4 (prestant4)'",
+  "notes": 20,
+  "made_loops": 12,
+  "cents": -29.0,
+  "spread": 1.2,
+  "kb": 1559
+ },
+ "principal8": {
+  "stop": "Principal 8",
+  "notes": 20,
+  "made_loops": 14,
+  "cents": -29.0,
+  "spread": 1.9,
+  "kb": 1455
+ },
+ "solo-fluteharmonique8": {
+  "stop": "Flute harmonique 8 (fluteharmonique8)",
+  "notes": 20,
+  "made_loops": 11,
+  "cents": -25.5,
+  "spread": 0.6,
+  "kb": 1654
+ },
+ "fourniture2": {
+  "stop": "Fourniture V",
+  "notes": 20,
+  "made_loops": 2,
+  "cents": -27.2,
+  "spread": 1.2,
+  "kb": 1934
+ },
+ "principal16": {
+  "stop": "Principal 16",
+  "notes": 20,
+  "made_loops": 7,
+  "cents": null,
+  "spread": null,
+  "kb": 1889
+ },
+ "tierce315": {
+  "stop": "Tierce 3 1/5",
+  "notes": 20,
+  "made_loops": 13,
+  "cents": null,
+  "spread": null,
+  "kb": 1526
+ }
+}

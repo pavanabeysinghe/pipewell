@@ -557,7 +557,9 @@ export default function Player({ id }) {
       {inst.sources?.length > 0 && (
         <p className="hint credits">
           Recorded sound: {inst.sources.map((k, n) => (
-            <span key={k}>{n > 0 && '; '}<a href={SOURCES[k].url}>{SOURCES[k].name}</a> by {SOURCES[k].author}, <a href={SOURCES[k].licenceUrl}>{SOURCES[k].licence}</a></span>
+            <span key={k}>{n > 0 && '; '}{SOURCES[k].permission
+              ? <a href={SOURCES[k].url}>{SOURCES[k].name}</a>
+              : <><a href={SOURCES[k].url}>{SOURCES[k].name}</a> by {SOURCES[k].author}, <a href={SOURCES[k].licenceUrl}>{SOURCES[k].licence}</a></>}</span>
           ))}. <a href="/credits/">All credits</a>
         </p>
       )}

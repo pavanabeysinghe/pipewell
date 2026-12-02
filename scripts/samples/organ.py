@@ -23,7 +23,7 @@ import pack  # noqa: E402
 
 STEP = 3
 RELEASE = 1.8
-MAX_LOOP_END = 2.6     # seconds after onset
+MAX_LOOP_END = float(os.environ.get('MAX_LOOP_END', 2.6))  # seconds after onset; raise it for sets whose tone moves a lot
 MIN_LOOP = 0.35
 MADE_LOOP = (0.8, 1.0, 0.12)  # start after onset, shortest length, crossfade (seconds)
 
@@ -169,6 +169,9 @@ def pipe(path):
     release = None
     if cue and cue < len(a):
         release = pack.fade_out(a[cue:cue + int(RELEASE * pack.RATE)], 0.5)
+    elif path in RELEASE_FILES and os.path.exists(RELEASE_FILES[path]):
+        rel = RELEASE_FILES[path]
+        release = pack.fade_out(decode(rel, markers(rel)[2])[:int(RELEASE * pack.RATE)], 0.5)
     body = a[onset:]
     if loop:
         loop = (loop[0] - onset, loop[1] - onset)
@@ -217,6 +220,10 @@ def odf_path(base, p):
     return os.path.normpath(os.path.join(base, p.replace('\\', '/')))
 
 
+RELEASE_FILES = {}  # the same, as file paths
+RELEASES = {}  # ODF attack path -> ODF release path, for sets with separate release files
+
+
 def pipe_list(sec, first_key):
     """{key: path} for the PipeNNN entries of a stop or rank section, keyed by the file's MIDI number."""
     pipes = {}
@@ -228,6 +235,10 @@ def pipe_list(sec, first_key):
         m = re.search(r'(\d{3})-', os.path.basename(p.replace('\\', '/')))
         key = int(m.group(1)) if m else first_key + n - 1
         pipes.setdefault(key, p)  # a missing pipe borrows its neighbour's file: keep the real one
+        # Some sets keep the release in its own files, chosen by how long the key was held: use the longest.
+        rc = int(sec.get(f'Pipe{n:03d}ReleaseCount', '0') or 0)
+        if rc and sec.get(f'Pipe{n:03d}Release{rc:03d}'):
+            RELEASES.setdefault(p, sec.get(f'Pipe{n:03d}Release{rc:03d}'))
     return pipes
 
 
@@ -249,6 +260,9 @@ def stops(cp, base):
                     rank = cp[f'Rank{int(r):03d}']
                     raw.update(pipe_list(rank, int(rank.get('FirstMidiNoteNumber', '36'))))
         pipes = {k: odf_path(base, p) for k, p in raw.items()}
+        for p in raw.values():
+            if p in RELEASES:
+                RELEASE_FILES[odf_path(base, p)] = odf_path(base, RELEASES[p])
         # Pipe stops only: skip action, stop and blower noises and single-sample effects.
         if len(pipes) >= 8 and not any('noise' in p.lower() for p in pipes.values()):
             # Stops share names across divisions (Gedakt 8' on three): keep them apart by folder,
@@ -282,6 +296,8 @@ def main():
         for name, pipes in stops(cp, os.path.dirname(os.path.abspath(sys.argv[2]))).items():
             for k in chosen_keys(pipes):
                 print(pipes[k])
+                if pipes[k] in RELEASE_FILES:
+                    print(RELEASE_FILES[pipes[k]])
         return
     base, odf, set_id = sys.argv[1], sys.argv[2], sys.argv[3]
     only = sys.argv[4:]

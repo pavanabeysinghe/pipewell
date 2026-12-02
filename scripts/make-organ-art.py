@@ -193,6 +193,38 @@ for y in range(660, 900, 46):
 b = b.replace('height="260"', 'height="900"')
 files['pekela'] = svg(d, b0 + group(wide(b), 60, 560))
 
+# Notre-Dame de Paris: the great west rose window above the dark oak case with its five round towers and the Positif below.
+d = lg('stone', [(0, '#5a5650'), (1, '#8a8378')]) + lg('oak', [(0, '#4a3020'), (1, '#2e1c12')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#stone)')
+for row in range(0, 900, 40):
+    b0 += R(0, row, 720, 2, '#4a4640')
+b = ''
+cx, cy = 360, 150
+b += f'<circle cx="{cx}" cy="{cy}" r="132" fill="#3a3630"/><circle cx="{cx}" cy="{cy}" r="120" fill="#1f3f7a"/>'
+import math
+for k in range(16):
+    a = 2 * math.pi * k / 16
+    x, y = cx + 84 * math.cos(a), cy + 84 * math.sin(a)
+    b += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="24" fill="{"#b8322e" if k % 2 else "#2f6db5"}"/>'
+    b += P(f'M{cx} {cy} L{cx + 120 * math.cos(a):.1f} {cy + 120 * math.sin(a):.1f}', 'none', ' stroke="#3a3630" stroke-width="4"')
+b += f'<circle cx="{cx}" cy="{cy}" r="44" fill="#d9a63a"/><circle cx="{cx}" cy="{cy}" r="22" fill="#2f6db5"/>'
+W = 'url(#oak)'
+def rtower(x, w, top, bottom, n):
+    s = R(x, top, w, bottom - top, '#24160e')
+    s += pipes(x + 6, bottom - 46, w - 12, n, arc(n, top + 26, top + 14), foot=40)
+    s += P(f'M{x - 8} {top} h{w + 16} l-8 -16 h-{w}z', W) + R(x - 6, top, 8, bottom - top, W) + R(x + w - 2, top, 8, bottom - top, W)
+    s += P(f'M{x - 6} {bottom} h{w + 12} q-{(w + 12) / 2:g} 40 -{w + 12} 0z', W)
+    s += f'<circle cx="{x + w / 2:g}" cy="{top - 26}" r="9" fill="#c9a24a"/>'
+    return s
+b += R(150, 330, 420, 190, '#24160e')
+b += pipes(224, 440, 70, 6, flat(350), foot=40) + pipes(426, 440, 70, 6, flat(350), foot=40)
+b += rtower(150, 70, 320, 500, 5) + rtower(500, 70, 320, 500, 5) + rtower(312, 96, 290, 510, 7)
+b += R(130, 520, 460, 22, W) + R(120, 542, 480, 10, '#c9a24a')
+b += R(270, 556, 180, 70, '#24160e') + pipes(282, 600, 156, 11, arc(11, 572, 562), foot=20)
+b += R(262, 552, 196, 8, W) + R(262, 626, 196, 10, W)
+b += R(0, 640, 720, 260, '#3c3a36')
+files['notre-dame'] = svg(d, b0 + group(wide(b), 18, 640))
+
 for name, s in files.items():
     open(OUT + name + '.svg', 'w').write(s)
     print(name, len(s))

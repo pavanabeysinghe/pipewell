@@ -11,7 +11,9 @@ export default function Page() {
         {Object.entries(SOURCES).map(([key, src]) => (
           <section className="card" key={key}>
             <h2>{src.name}</h2>
-            <p>By {src.author}. Licence: <a href={src.licenceUrl}>{src.licence}</a>. Source: <a href={src.url}>{src.url.replace(/^https?:\/\//, '')}</a>.</p>
+            {src.permission
+              ? <p>Maker’s site: <a href={src.url}>{src.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>.</p>
+              : <p>By {src.author}. Licence: <a href={src.licenceUrl}>{src.licence}</a>. Source: <a href={src.url}>{src.url.replace(/^https?:\/\//, '')}</a>.</p>}
             <p>{src.note}</p>
             <p className="small">Used by: {INSTRUMENTS.filter((i) => i.sources?.includes(key)).map((i) => i.name).join(', ')}.</p>
             {src.shareAlike && <p className="small">The converted samples in <code>/samples/{key}/</code> are shared under the same licence.</p>}
