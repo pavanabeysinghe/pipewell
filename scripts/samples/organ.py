@@ -102,7 +102,10 @@ def markers(path):
             continue
         chunks.append((cid, blob[pos + 8:pos + 8 + size]))
         pos += 8 + size + (size & 1)
+    rate = pack.RATE
     for cid, body in chunks:
+        if cid == b'fmt ' and len(body) >= 8:
+            rate = struct.unpack('<I', body[4:8])[0]
         if cid == b'smpl' and len(body) >= 36:
             count = struct.unpack('<I', body[28:32])[0]
             for n in range(count):
@@ -113,6 +116,10 @@ def markers(path):
             count = struct.unpack('<I', body[:4])[0]
             if count:
                 cue = struct.unpack('<I', body[4 + 20:4 + 24])[0]  # sample offset of the first point
+    if rate != pack.RATE:  # decode() resamples to pack.RATE, so move the markers with it
+        f = pack.RATE / rate
+        loops = [(round(s * f), round(e * f)) for s, e in loops]
+        cue = round(cue * f) if cue is not None else None
     return loops, cue, wv
 
 
@@ -300,10 +307,13 @@ def main():
                     print(RELEASE_FILES[pipes[k]])
         return
     base, odf, set_id = sys.argv[1], sys.argv[2], sys.argv[3]
-    only = sys.argv[4:]
     cp = read_odf(odf)
     expect = float(cp['Organ'].get('PitchCorrection', '0') or 0) if cp.has_section('Organ') else 0.0
-    all_stops = stops(cp, os.path.dirname(odf))
+    convert(stops(cp, os.path.dirname(odf)), set_id, sys.argv[4:], expect)
+
+
+def convert(all_stops, set_id, only=(), expect=0.0, channels=2):
+    """Packs {stop name: {key: wav path}} into public/samples/<set_id>/ and its index. channels=1 downmixes to mono."""
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'samples', set_id)
     os.makedirs(out, exist_ok=True)
     report = {}
@@ -326,6 +336,10 @@ def main():
                 print('  no file', pipes[k])
                 continue
             p = pipe(pipes[k])
+            if channels == 1:
+                p['audio'] = p['audio'].mean(axis=1, keepdims=True)
+                if p['release'] is not None:
+                    p['release'] = p['release'].mean(axis=1, keepdims=True)
             p['key'] = k
             made += p['made']
             notes.append(p)
@@ -359,7 +373,7 @@ def main():
             n['audio'] = n['audio'] * scale
             if n['release'] is not None:
                 n['release'] = n['release'] * scale
-        entry = pack.build(r['pipes'], out, rank)
+        entry = pack.build(r['pipes'], out, rank, channels=channels)
         entry['tune'] = tune
         ranks[rank] = entry
         size = os.path.getsize(os.path.join(out, entry['file']))

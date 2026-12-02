@@ -10,7 +10,7 @@ const HELP = [
   ['MIDI keyboard not found', 'Plug it in, press Connect MIDI and allow access. Chrome and Edge support MIDI.'],
   ['Playing through your keyboard’s speakers', 'Connect a keyboard such as a Yamaha by USB and press Keyboard speakers on the instrument page. Pipewell picks a matching voice on the keyboard and sends it the notes your stops and couplers make. Keys you press on that keyboard still sound straight away from its own speakers.'],
   ['Transposing', 'Transpose in the sound bar moves everything you play. The small number beside each keyboard’s name moves that manual alone, for example to play a melody an octave up on one manual.'],
-  ['Playing without internet', 'On the instrument list choose Save for offline while you are online. This saves the recorded organs and piano too (about 195 MB). Stops you have already played are kept for offline use anyway.'],
+  ['Playing without internet', 'On the instrument list choose Save for offline while you are online. This saves the recorded organs and piano too (about 215 MB). Stops you have already played are kept for offline use anyway.'],
   ['A stop sounds thin at first', 'Recorded stops download the first time you draw them, and play a synthesised stand-in for a second or two until they arrive. After that they load from this device.'],
   ['Saved settings', 'Your stops and presets stay in this browser only. Clearing browser data removes them.']
 ];
