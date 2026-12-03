@@ -3,7 +3,7 @@ import Register from '../components/Register';
 
 export const metadata = {
   title: 'Pipewell: play pipe organs in your browser',
-  description: 'Play twelve recorded church organs from Sweden, Germany, the Netherlands and France, a recorded grand piano, and synthesised organs, harpsichord, electric piano and synth in your browser. Free, no sign-in, works offline, MIDI keyboards supported.',
+  description: 'Play thirteen recorded church organs from Sweden, Germany, the Netherlands and France, a recorded grand piano, and synthesised organs, harpsichord, electric piano and synth in your browser. Free, no sign-in, works offline, MIDI keyboards supported.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/icon.svg' }
 };

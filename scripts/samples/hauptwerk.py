@@ -60,7 +60,7 @@ def stops(t, roots):
         # Older sets name the front ranks "Front: ..." and split multi-rank stops into L/R component ranks of the
         # same keys; shortcut: take the L rank only (a stop has one pack), mix both if the chorus is missed.
         direct = [sr['d'] for sr in t['StopRank'] if sr.get('a') == st['a']
-                  and rank_name.get(sr['d'], '').startswith(('Front (Direct)', 'Front:'))
+                  and rank_name.get(sr['d'], '').startswith(('Front (Direct)', 'Front A (direct)', 'Front:'))
                   and 'tremmed' not in rank_name[sr['d']] and '(R component)' not in rank_name[sr['d']]]
         pipes, missing = {}, 0
         for rid in direct:

@@ -1,0 +1,434 @@
+{
+ "01-dirmk2h-hw-rohrflote8": {
+  "stop": "HW. Rohrflote 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.7,
+  "spread": 3.7,
+  "kb": 1023
+ },
+ "01-dirmk2h-uw-quinte113": {
+  "stop": "UW. Quinte 1 1/2",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.7,
+  "spread": 2.8,
+  "kb": 1208,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-uw-tertia135": {
+  "stop": "UW. Tertia 1 3/5",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.9,
+  "spread": 2.8,
+  "kb": 1098
+ },
+ "01-dirmk2h-ped-offenbass16": {
+  "stop": "P. Offenbass 16",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 532,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-quinte3": {
+  "stop": "HW. Quinte 3",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.7,
+  "spread": 3.0,
+  "kb": 1181,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-octava2": {
+  "stop": "OW. Octave 2",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 2.9,
+  "kb": 1160,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-principal16": {
+  "stop": "HW. Principal 16",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": null,
+  "spread": null,
+  "kb": 1055
+ },
+ "01-dirmk2h-ow-voxhumana8": {
+  "stop": "OW. vox humana 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -28.6,
+  "spread": 3.0,
+  "kb": 1089
+ },
+ "01-dirmk2h-uw-fugara4": {
+  "stop": "UW. Fugara 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.6,
+  "spread": 2.9,
+  "kb": 1190,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-uw-hautbois8": {
+  "stop": "UW. Hautbois 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.3,
+  "spread": 3.0,
+  "kb": 1174
+ },
+ "01-dirmk2h-ped-principalbass32": {
+  "stop": "P. Principalbass 32",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 435
+ },
+ "01-dirmk2h-hw-quinte6": {
+  "stop": "HW. Quinte 6",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": null,
+  "spread": null,
+  "kb": 1160,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ped-princip16": {
+  "stop": "P. Principal 16",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 555,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-octava4": {
+  "stop": "OW. Octave 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 2.9,
+  "kb": 989
+ },
+ "01-dirmk2h-hw-zimbel": {
+  "stop": "HW. Cimbel 3 fach",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.5,
+  "spread": 3.1,
+  "kb": 1218,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-gamba8": {
+  "stop": "HW. viola di gamba 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -31.2,
+  "spread": 2.8,
+  "kb": 1147
+ },
+ "01-dirmk2h-ow-salicional8": {
+  "stop": "OW. Salicional 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.6,
+  "spread": 3.1,
+  "kb": 1102
+ },
+ "01-dirmk2h-hw-octave4": {
+  "stop": "HW. Octave 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.6,
+  "spread": 2.9,
+  "kb": 1118
+ },
+ "01-dirmk2h-uw-traversflote4": {
+  "stop": "UW. Traversflote 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.9,
+  "spread": 2.9,
+  "kb": 1110
+ },
+ "01-dirmk2h-hw-octava8": {
+  "stop": "HW. Octave 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.2,
+  "spread": 2.9,
+  "kb": 1232
+ },
+ "01-dirmk2h-ped-posaune16": {
+  "stop": "P. Posaune 16",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 603
+ },
+ "01-dirmk2h-ow-flote8": {
+  "stop": "OW. Flote 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.0,
+  "spread": 3.2,
+  "kb": 938,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-sesquialtera": {
+  "stop": "OW. sesquialtera",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.3,
+  "spread": 2.6,
+  "kb": 1156
+ },
+ "01-dirmk2h-ped-trompete8": {
+  "stop": "P. Trompete 8",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -28.9,
+  "spread": 3.0,
+  "kb": 608
+ },
+ "01-dirmk2h-hw-cornet": {
+  "stop": "HW. Cornet 5 fach",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": -30.9,
+  "spread": 3.2,
+  "kb": 735
+ },
+ "01-dirmk2h-uw-quintadena8": {
+  "stop": "UW. Quintadena 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.1,
+  "spread": 3.0,
+  "kb": 1169,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-trompete8": {
+  "stop": "OW. Trompete 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 2.9,
+  "kb": 1194,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ped-schalmey4": {
+  "stop": "P. schalmey 4",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -28.8,
+  "spread": 2.9,
+  "kb": 638,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ped-subbass16": {
+  "stop": "P. Subbass 16",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 444
+ },
+ "01-dirmk2h-ow-quintadena16": {
+  "stop": "OW. Quintadena 16",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": null,
+  "spread": null,
+  "kb": 1070,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-mixtur": {
+  "stop": "HW. Mixtur 5 fach",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -32.2,
+  "spread": 3.0,
+  "kb": 1191
+ },
+ "01-dirmk2h-uw-gedackt8": {
+  "stop": "UW. Gedackt 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 2.9,
+  "kb": 1044
+ },
+ "01-dirmk2h-ped-contrapos32": {
+  "stop": "P. Contaposaune 32",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 640,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-mixtur": {
+  "stop": "OW. Mixtur 4 fach",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 3.1,
+  "kb": 1192
+ },
+ "01-dirmk2h-uw-nasard3": {
+  "stop": "UW. Nasard 3",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.1,
+  "spread": 2.9,
+  "kb": 1128
+ },
+ "01-dirmk2h-uw-principal8": {
+  "stop": "UW. Principal 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -28.9,
+  "spread": 2.9,
+  "kb": 1071
+ },
+ "01-dirmk2h-ped-octave4": {
+  "stop": "P. Octave 4",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -30.5,
+  "spread": 3.0,
+  "kb": 491,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-spitzfl4": {
+  "stop": "HW. Spitzflote 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.6,
+  "spread": 2.9,
+  "kb": 1113,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-gemshorn8": {
+  "stop": "HW. Gemshorn 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.4,
+  "spread": 3.0,
+  "kb": 1075,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-lamento8": {
+  "stop": "OW. Lamento 8",
+  "notes": 13,
+  "made_loops": 13,
+  "cents": -21.5,
+  "spread": 3.7,
+  "kb": 768,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-uw-gemshorn2": {
+  "stop": "UW. Gemshorn 2",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.6,
+  "spread": 3.0,
+  "kb": 1120
+ },
+ "01-dirmk2h-ped-bassfloete8": {
+  "stop": "P. Bassflote 8",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -28.6,
+  "spread": 3.4,
+  "kb": 531,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-hw-octave2": {
+  "stop": "HW. Octave 2",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -30.6,
+  "spread": 3.1,
+  "kb": 1086
+ },
+ "01-dirmk2h-hw-tromp16": {
+  "stop": "HW. Trompete 16",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": null,
+  "spread": null,
+  "kb": 1122
+ },
+ "01-dirmk2h-uw-mixtur": {
+  "stop": "UW. Mixtur 3 fach",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -28.4,
+  "spread": 2.6,
+  "kb": 1224,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ped-fagot16": {
+  "stop": "P. Fagott 16",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": null,
+  "spread": null,
+  "kb": 620,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-gedeckt4": {
+  "stop": "OW. Gedackt 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.3,
+  "spread": 3.0,
+  "kb": 1080,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ped-mixtur": {
+  "stop": "P. Mixtur 5",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -28.3,
+  "spread": 3.4,
+  "kb": 671,
+  "dropped": "left out to keep the set near 25 MB"
+ },
+ "01-dirmk2h-ow-principal8": {
+  "stop": "OW. Principal 8",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.5,
+  "spread": 2.8,
+  "kb": 1050
+ },
+ "01-dirmk2h-ped-octave8": {
+  "stop": "P. Octave 8",
+  "notes": 11,
+  "made_loops": 11,
+  "cents": -28.4,
+  "spread": 3.6,
+  "kb": 515
+ },
+ "01-dirmk2h-uw-octave4": {
+  "stop": "UW. Octave 4",
+  "notes": 20,
+  "made_loops": 20,
+  "cents": -29.2,
+  "spread": 3.0,
+  "kb": 1116,
+  "dropped": "left out to keep the set near 25 MB"
+ }
+}
