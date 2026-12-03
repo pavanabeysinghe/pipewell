@@ -1,0 +1,362 @@
+{
+ "02-dir22-ch-liebged8-att-se-sumem": {
+  "stop": "1. lieblich gedeckt 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.6,
+  "spread": 1.3,
+  "kb": 1281
+ },
+ "02-dir22-gt-trump8-att-se-sumem": {
+  "stop": "2. trumpet 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.1,
+  "spread": 1.4,
+  "kb": 1285
+ },
+ "02-dir22-ch-salic8-att-se-sumem": {
+  "stop": "1. Salicional 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 6.9,
+  "spread": 1.3,
+  "kb": 1274
+ },
+ "02-dir22-sw-geigendiap8-att-se-sumem": {
+  "stop": "3. gaigen diapason 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.5,
+  "spread": 1.4,
+  "kb": 1291
+ },
+ "02-dir22-ped-openwood1-att-se-sumem": {
+  "stop": "P. i open wood 16",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 741
+ },
+ "02-dir22-sw-echosalic8-att-se-sumem": {
+  "stop": "3. echo salicional 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.8,
+  "spread": 1.6,
+  "kb": 1292
+ },
+ "02-dir22-gt-opendiap8-i-att-se-sumem": {
+  "stop": "2. i open diapason 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 9.1,
+  "spread": 1.1,
+  "kb": 1290
+ },
+ "02-dir22-sw-clairon4-att-se-sumem": {
+  "stop": "3. clarion 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.9,
+  "spread": 1.6,
+  "kb": 1300
+ },
+ "02-dir22-ped-octave8-att-se-sumem": {
+  "stop": "P. octave 8",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": 8.7,
+  "spread": 0.9,
+  "kb": 699
+ },
+ "02-dir22-so-flharm8-att-se-sumem": {
+  "stop": "4. harmonic flute 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.1,
+  "spread": 1.0,
+  "kb": 1254
+ },
+ "02-dir22-gt-harmfl8-att-se-sumem": {
+  "stop": "2. harmonic flute 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.1,
+  "spread": 1.3,
+  "kb": 1293
+ },
+ "02-dir22-ped-violone16-att-se-sumem": {
+  "stop": "P. violone 16",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 729
+ },
+ "02-dir22-gt-hrmfl4-att-se-sumem": {
+  "stop": "2. harmonic flute 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.1,
+  "spread": 1.3,
+  "kb": 1296
+ },
+ "02-dir22-ch-dulciana8-att-se-sumem": {
+  "stop": "1. Dulciana 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.3,
+  "spread": 1.3,
+  "kb": 1100
+ },
+ "02-dir22-so-concf4-att-se-sumem": {
+  "stop": "4. concert flute 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 6.4,
+  "spread": 0.8,
+  "kb": 1283
+ },
+ "02-dir22-sw-mixt-att-se-sumem": {
+  "stop": "3. mixture iii rks",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.9,
+  "spread": 1.1,
+  "kb": 1271
+ },
+ "02-dir22-ped-basflute8-att-se-sumem": {
+  "stop": "P. bass flute 8",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": 8.8,
+  "spread": 1.2,
+  "kb": 711
+ },
+ "02-dir22-ped-subbass16-att-se-sumem": {
+  "stop": "P. sub bass 16",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 735
+ },
+ "02-dir22-sw-doubletr16-att-se-sumem": {
+  "stop": "3. double trumpet 16",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.6,
+  "spread": 1.7,
+  "kb": 1295
+ },
+ "02-dir22-gt-fifteenth2-att-se-sumem": {
+  "stop": "2. fifteenth 2",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.8,
+  "spread": 1.4,
+  "kb": 1280
+ },
+ "02-dir22-sw-flaut2-att-se-sumem": {
+  "stop": "3. flautina 2",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 9.3,
+  "spread": 0.9,
+  "kb": 1276
+ },
+ "02-dir22-ch-pic2-att-se-sumem": {
+  "stop": "1. harmonic piccolo 2",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 6.3,
+  "spread": 1.1,
+  "kb": 1284
+ },
+ "02-dir22-ped-openwood2-att-se-sumem": {
+  "stop": "P. ii open wood 16",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": 10.4,
+  "spread": 1.5,
+  "kb": 736
+ },
+ "02-dir22-so-tubapodruhe-att-se-sumem": {
+  "stop": "4. Tuba 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 6.8,
+  "spread": 1.0,
+  "kb": 1282
+ },
+ "02-dir22-sw-horn8-att-se-sumem": {
+  "stop": "3. horn 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.3,
+  "spread": 1.2,
+  "kb": 1278
+ },
+ "02-dir22-so-orchoboe8-att-se-sumem": {
+  "stop": "4. orchestral oboe 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.5,
+  "spread": 1.5,
+  "kb": 1261
+ },
+ "02-dir22-sw-rohrfl8-att-se-sumem": {
+  "stop": "3. rohr fl\u00f6te 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 9.0,
+  "spread": 1.5,
+  "kb": 1280
+ },
+ "02-dir22-ped-trombone-att-se-sumem": {
+  "stop": "P. trombone 16",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 730
+ },
+ "02-dir22-so-clarinet8-att-se-sumem": {
+  "stop": "4. clarinet 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.7,
+  "spread": 1.0,
+  "kb": 1283
+ },
+ "02-dir22-ped-tromba8-att-se-sumem": {
+  "stop": "P. Tromba 8",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": 8.1,
+  "spread": 1.1,
+  "kb": 734
+ },
+ "02-dir22-gt-clairon4-att-se-sumem": {
+  "stop": "2. clairon 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.8,
+  "spread": 0.5,
+  "kb": 1288
+ },
+ "02-dir22-sw-violagamba8-att-se-sumem": {
+  "stop": "3. viole de gamba 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.5,
+  "spread": 0.8,
+  "kb": 1286
+ },
+ "02-dir22-sw-geigenprinc4-att-se-sumem": {
+  "stop": "3. gaigen principal 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.9,
+  "spread": 1.2,
+  "kb": 1268
+ },
+ "02-dir22-gt-opendiap8-ii-att-se-sumem": {
+  "stop": "2. ii open diapason 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.5,
+  "spread": 1.2,
+  "kb": 1291
+ },
+ "02-dir22-gt-oct4-att-se-sumem": {
+  "stop": "2. octave 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.6,
+  "spread": 1.1,
+  "kb": 1295
+ },
+ "02-dir22-so-corangl8-att-se-sumem": {
+  "stop": "4. cor anglais 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.0,
+  "spread": 1.4,
+  "kb": 1299
+ },
+ "02-dir22-sw-voixcel8-att-se-sumem": {
+  "stop": "3. voix celestes 8",
+  "notes": 17,
+  "made_loops": 17,
+  "cents": 15.6,
+  "spread": 2.9,
+  "kb": 1042
+ },
+ "02-dir22-gt-dbopdiap-att-se-sumem": {
+  "stop": "2. double open diapason 16",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": null,
+  "spread": null,
+  "kb": 1284
+ },
+ "02-dir22-gt-twelfth2-att-se-sumem": {
+  "stop": "2. Twelfth 2 2/3",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 8.1,
+  "spread": 1.0,
+  "kb": 1280
+ },
+ "02-dir22-sw-burdon16-att-se-sumem": {
+  "stop": "3. lieblich bourdon 16",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": null,
+  "spread": null,
+  "kb": 1286
+ },
+ "02-dir22-ch-fltrav4-att-se-sumem": {
+  "stop": "1. flauto traverso 4",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 6.3,
+  "spread": 0.9,
+  "kb": 1291
+ },
+ "02-dir22-gt-mixtiv-att-se-sumem": {
+  "stop": "2. mixture iv rks.",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.8,
+  "spread": 1.1,
+  "kb": 1287
+ },
+ "02-dir22-sw-oboe8-att-se-sumem": {
+  "stop": "3. oboe 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 9.0,
+  "spread": 1.3,
+  "kb": 1272
+ },
+ "02-dir22-so-voxhum8-att-se-sumem": {
+  "stop": "4. vox humana 8",
+  "notes": 21,
+  "made_loops": 21,
+  "cents": 7.6,
+  "spread": 1.4,
+  "kb": 1295
+ },
+ "02-dir22-ped-akustik-att-se-sumem": {
+  "stop": "P. acoustic bass 32",
+  "notes": 12,
+  "made_loops": 12,
+  "cents": null,
+  "spread": null,
+  "kb": 741
+ }
+}

@@ -18,7 +18,7 @@ export default function Library() {
       <section className="hero">
         <p className="overline">Free virtual instruments</p>
         <h1>Play pipe organs <em>in your browser</em>.</h1>
-        <p className="lede">Thirteen recorded church organs, from Sweden, Germany, the Netherlands, Caen and Notre-Dame de Paris, including the Görlitz Sun Organ, a recorded grand piano, and synthesised instruments. Draw stops, couple manuals and play with the mouse, touch, your computer keys or a MIDI keyboard. Save them once and they work offline.</p>
+        <p className="lede">Fourteen recorded church organs, from Sweden, Germany, the Netherlands, England, Caen and Notre-Dame de Paris, including the Görlitz Sun Organ, a recorded grand piano, and synthesised instruments. Draw stops, couple manuals and play with the mouse, touch, your computer keys or a MIDI keyboard. Save them once and they work offline.</p>
         <ul className="trust"><li>Recorded pipe organs</li><li>No sign-in</li><li>Works offline</li><li>MIDI keyboards</li></ul>
       </section>
 
