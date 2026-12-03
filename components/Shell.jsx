@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND, SISTER, SHEET_MUSIC, AUTHOR } from '../lib/brand';
+import Account from './Account';
 
 const Moon = () => (
   <svg className="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
@@ -43,6 +44,7 @@ export default function Shell({ children }) {
             <Link href="/" aria-current={here('/')}>Instruments</Link>
             <Link href="/support/" aria-current={here('/support/')}>Support</Link>
             <a className="sister" href={SISTER.url}>{SISTER.name}</a>
+            <Account />
             <button type="button" className="theme-toggle" aria-label="Switch between light and dark" title="Light or dark" onClick={toggleTheme}><Moon /><Sun /></button>
           </nav>
         </header>
@@ -51,7 +53,7 @@ export default function Shell({ children }) {
       <footer className="site">
         <div className="wrap">
           <div>
-            <p>Every sound plays in this browser tab, from recordings of real instruments or synthesis. Nothing you play is recorded or uploaded, and your stops and presets stay in this browser.</p>
+            <p>Every sound plays in this browser tab, from recordings of real instruments or synthesis. Nothing you play is recorded or uploaded, and your stops and presets stay in this browser unless you sign in to sync them.</p>
             <p className="credit" style={{ marginTop: 10 }}>Made by <a href={AUTHOR.url} rel="noopener" target="_blank">{AUTHOR.name}</a>, who also makes <a href={SISTER.url}>{SISTER.name}</a>.</p>
           </div>
           <nav className="foot-links" aria-label="Site">

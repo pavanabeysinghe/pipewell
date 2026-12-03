@@ -14,7 +14,7 @@ const HELP = [
   ['A stop sounds thin at first', 'Recorded stops download the first time you draw them, and play a synthesised stand-in for a second or two until they arrive. After that they load from this device.'],
   ['Why the stops look different on each organ', 'Each recorded organ shows its stops the way its real console does: knobs on jambs either side of the keys, rows of tablets over the keys, or foot levers for the couplers. A drawn knob is lit in gold, a coupler in green. On a wide screen the keys sit between the jambs and every stop fits on screen at once, sized to the window. On a phone the jambs stack, left side first.'],
   ['Touch screens and touch laptops', 'Tap a knob to draw it, even while other fingers hold keys. On a wide touch laptop the keys already sit between the stops. On a smaller or squarer touch screen the keys stay at the bottom of the screen while you draw stops; turn off Keys at bottom under the sound controls to put them back in the page.'],
-  ['Saved settings', 'Your stops and presets stay in this browser only. Clearing browser data removes them.']
+  ['Saved settings', 'Your stops, levels, memories and MIDI setup stay in this browser, and clearing browser data removes them. If you like, sign in at the top of the page with the same account as Scan Cleaner to keep them on all your devices. Signing in is optional, and Pipewell works the same without it.']
 ];
 
 export default function Page() {
