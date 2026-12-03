@@ -9,6 +9,7 @@ import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
 import { midiOut, PROGRAM, sounding as pitchOf } from '../lib/midiout';
 import Keyboard from './Keyboard';
 import Console from './Console';
+import { tap } from '../lib/tap';
 import { consoleFor } from '../lib/consoles';
 
 // Computer keys: the lower rows play the first manual, the upper rows the second (or an octave higher).
@@ -48,6 +49,7 @@ export default function Player({ id }) {
   const [mapping, setMapping] = useState(() => loadMappings()[inst.id] || {});
   const [learning, setLearning] = useState(null);
   const [tuneLevels, setTuneLevels] = useState(Boolean(saved.tuneLevels)); // show a level slider under each stop
+  const [dock, setDock] = useState(saved.dock ?? true); // touch laptops: keys docked at the bottom of the screen
 
   const held = useRef(new Map()); // division -> Map(note -> number of things holding it)
   const sustained = useRef(new Set()); // "division:note" released while the sustain pedal was down
@@ -141,8 +143,8 @@ export default function Player({ id }) {
     live.current = { on, autoPedal, levels, transpose, mapping, learning, shift };
     engine().apply(settings);
     update();
-    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift, tuneLevels });
-  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, tuneLevels, inst, update]);
+    store(`pw.organ.${inst.id}`, { on: [...on], levels, settings, autoPedal, memories, shift, tuneLevels, dock });
+  }, [on, autoPedal, levels, settings, memories, transpose, mapping, learning, shift, tuneLevels, dock, inst, update]);
 
   // Recorded stops: fetch the samples for whatever is drawn, and show how far loading has got.
   const [loading, setLoading] = useState(null);
@@ -416,7 +418,7 @@ export default function Player({ id }) {
             <div className="stop-grid">
               {d.stops.map((stop) => (
                 <div className="stop" key={stop.id}>
-                  <button type="button" aria-pressed={on.has(stop.id)} onClick={() => toggle(stop.id)}>{stop.name}</button>
+                  <button type="button" aria-pressed={on.has(stop.id)} {...tap(() => toggle(stop.id))}>{stop.name}</button>
                   {tuneLevels && <input type="range" min="0" max="1.5" step="0.05" aria-label={`${stop.name} level`} title="Stop level"
                     value={levels[stop.id] ?? 1}
                     onChange={(e) => {
@@ -435,7 +437,7 @@ export default function Player({ id }) {
             <div className="stop-grid">
               {inst.couplers.map((c) => (
                 <div className="stop" key={c.id}>
-                  <button type="button" aria-pressed={on.has(c.id)} onClick={() => toggle(c.id)}>{c.name}</button>
+                  <button type="button" aria-pressed={on.has(c.id)} {...tap(() => toggle(c.id))}>{c.name}</button>
                 </div>
               ))}
             </div>
@@ -447,15 +449,15 @@ export default function Player({ id }) {
       <section className="bar" aria-label="Presets">
         <strong>Presets</strong>
         {Object.entries(inst.presets).map(([name, list]) => (
-          <button type="button" key={name} className={`chip ${active === name ? 'on' : ''}`} onClick={() => preset(name, list)}>{name}</button>
+          <button type="button" key={name} className={`chip ${active === name ? 'on' : ''}`} {...tap(() => preset(name, list))}>{name}</button>
         ))}
         <span className="sep" />
-        <button type="button" className={`chip ${setting ? 'on' : ''}`} aria-pressed={setting} onClick={() => setSetting(!setting)}>Set</button>
+        <button type="button" className={`chip ${setting ? 'on' : ''}`} aria-pressed={setting} {...tap(() => setSetting((v) => !v))}>Set</button>
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <button type="button" key={n} className={`chip ${active === `m${n}` ? 'on' : ''} ${memories[n] ? '' : 'blank'}`}
-            aria-label={`Memory ${n}`} onClick={() => memory(n)}>{n}</button>
+            aria-label={`Memory ${n}`} {...tap(() => memory(n))}>{n}</button>
         ))}
-        <button type="button" className="chip" onClick={() => preset('off', [])}>Cancel all</button>
+        <button type="button" className="chip" {...tap(() => preset('off', []))}>Cancel all</button>
         {setting && <span className="hint">Choose a number to save the current stops.</span>}
       </section>
 
@@ -465,13 +467,15 @@ export default function Player({ id }) {
         {inst.divisions.some((d) => d.enclosed) && slider(vibrato ? 'Expression' : 'Swell pedal', 'swell')}
         {organ && <button type="button" className={`chip ${settings.tremulant ? 'on' : ''}`} aria-pressed={settings.tremulant}
           title={vibrato ? 'Adds a gentle vibrato' : 'Wavers the Swell division'} disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
-          onClick={() => change('tremulant', !settings.tremulant)}>{vibrato ? 'Vibrato' : 'Tremulant'}</button>}
+          {...tap(() => setSettings((s) => ({ ...s, tremulant: !s.tremulant })))}>{vibrato ? 'Vibrato' : 'Tremulant'}</button>}
         {inst.divisions.some((d) => d.pedal) && <button type="button" className={`chip auto ${autoPedal ? 'on' : ''}`} aria-pressed={autoPedal}
-          title="Your lowest note also plays the pedal" onClick={() => setAutoPedal(!autoPedal)}>Auto pedal</button>}
+          title="Your lowest note also plays the pedal" {...tap(() => setAutoPedal((v) => !v))}>Auto pedal</button>}
         {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
-          onPointerLeave={() => pedalDown(false)}>Sustain (hold, or Space)</button>}
+          onPointerLeave={() => pedalDown(false)} onPointerCancel={() => pedalDown(false)} onContextMenu={(e) => e.preventDefault()}>Sustain (hold, or Space)</button>}
         <button type="button" className={`chip ${tuneLevels ? 'on' : ''}`} aria-pressed={tuneLevels} title="Show a level slider under each stop"
           onClick={() => setTuneLevels(!tuneLevels)}>Stop levels</button>
+        <button type="button" className={`chip dock-chip ${dock ? 'on' : ''}`} aria-pressed={dock} title="Keep the keys at the bottom of the screen while you draw stops"
+          {...tap(() => setDock((v) => !v))}>Keys at bottom</button>
         <label className="select">Transpose
           <select value={transpose} onChange={(e) => { releaseAll(); setTranspose(Number(e.target.value)); }}>
             {Array.from({ length: 13 }, (_, i) => i - 6).map((n) => <option key={n} value={n}>{n > 0 ? `+${n}` : n}</option>)}
@@ -484,7 +488,7 @@ export default function Player({ id }) {
         </label>
       </section>
 
-      <section className="keyboards" aria-label="Keyboards">
+      <section className={`keyboards ${dock ? 'dock' : ''}`} aria-label="Keyboards">
         {/* Upper manuals on top, the pedal board at the bottom, as on a real console. */}
         {[...inst.divisions.filter((d) => !d.pedal).reverse(), ...inst.divisions.filter((d) => d.pedal)].map((d) => (
             <div key={d.id}>

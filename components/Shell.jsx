@@ -1,4 +1,5 @@
 'use client';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND, SISTER, SHEET_MUSIC, AUTHOR } from '../lib/brand';
@@ -13,6 +14,14 @@ const Sun = () => (
 // The page frame: the same header and footer pattern as Scan Cleaner.
 export default function Shell({ children }) {
   const path = usePathname();
+
+  // Touch screens, laptops included: remember whether a finger or a mouse was last used, so hover
+  // highlights don't stick after a tap (see site.css, data-input).
+  useEffect(() => {
+    const seen = (e) => { document.documentElement.dataset.input = e.pointerType === 'mouse' ? 'mouse' : 'touch'; };
+    window.addEventListener('pointerdown', seen, { capture: true, passive: true });
+    return () => window.removeEventListener('pointerdown', seen, { capture: true });
+  }, []);
 
   // Follows the device until a choice is made, then remembers it.
   function toggleTheme() {

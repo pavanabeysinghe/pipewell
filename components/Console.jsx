@@ -1,4 +1,5 @@
 'use client';
+import { tap } from '../lib/tap';
 // An organ's stops laid out as on its real console (see lib/consoles.js): jambs either side of the
 // manuals, tablets over the keys, or foot levers for the couplers. On a phone the jambs stack.
 
@@ -22,7 +23,7 @@ function Knob({ item, kind, coupler, on, toggle, level, setLevel, red }) {
   const cls = `knob k-${kind} ${coupler ? 'coupler' : ''} ${red && REED.has(item.tone) ? 'reed' : ''} ${fit}`;
   return (
     <div className="knob-wrap">
-      <button type="button" className={cls} aria-pressed={on} title={item.name} onClick={() => toggle(item.id)}>
+      <button type="button" className={cls} aria-pressed={on} title={item.name} {...tap(() => toggle(item.id))}>
         {kind === 'shank' || kind === 'square'
           ? <><span className="cap" aria-hidden="true" /><span className="plate"><span className="nm">{name}</span>{pitch && <span className="ft"> {pitch}</span>}</span></>
           : <span className="face"><span className="nm">{name}</span>{pitch && <span className="ft">{pitch}</span>}</span>}
@@ -74,7 +75,8 @@ export default function Console({ inst, cfg, on, toggle, levels, setLevel }) {
   const manuals = inst.divisions.filter((d) => !d.pedal).reverse();
 
   return (
-    <section className={`stops console wood-${cfg.wood} knobs-${kind} ${cfg.cap === 'dark' ? 'cap-dark' : ''} jambs-${cfg.jambs || 'flat'}`} aria-label="Stops">
+    <section className={`stops console wood-${cfg.wood} knobs-${kind} ${cfg.cap === 'dark' ? 'cap-dark' : ''} jambs-${cfg.jambs || 'flat'}`} aria-label="Stops"
+      onContextMenu={(e) => e.preventDefault()}>
       {cfg.about && <p className="console-about">{cfg.about}</p>}
       <div className="console-body">
         {cfg.left?.length > 0 && <div className="jamb left">{cfg.left.map((b, n) => block(b, `l${n}`))}</div>}
@@ -91,7 +93,7 @@ export default function Console({ inst, cfg, on, toggle, levels, setLevel }) {
           <h3 className="nameplate">Couplers<span className="count">{levers.filter((c) => on.has(c.id)).length}/{levers.length}</span></h3>
           <div className="lever-row">
             {levers.map((c) => (
-              <button type="button" key={c.id} className="lever" aria-pressed={on.has(c.id)} onClick={() => toggle(c.id)}>
+              <button type="button" key={c.id} className="lever" aria-pressed={on.has(c.id)} {...tap(() => toggle(c.id))}>
                 <span className="lever-label">{c.name}</span><span className="pedal-foot" aria-hidden="true" />
               </button>
             ))}

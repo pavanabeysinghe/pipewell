@@ -58,7 +58,8 @@ export default function Keyboard({ division, lit, onDown, onUp }) {
           pointers.current.set(e.pointerId, note);
           onDown(division.id, note);
         }}
-        onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+        onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
+        onContextMenu={(e) => e.preventDefault()}>
         {keys.map(({ n, black, style }) => (
           <button key={n} type="button" tabIndex={-1} style={style} data-note={n} data-division={division.id}
             aria-label={`${division.name} ${NAMES[n % 12]}${Math.floor(n / 12) - 1}`}

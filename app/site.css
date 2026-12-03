@@ -411,3 +411,43 @@ footer.site a { color: var(--band-strong); text-decoration-color: var(--band-acc
 }
 .k-face.coupler .face { font-size: 9px; line-height: 1.1; }
 .k-face.fit-1 .face { font-size: 9.6px; } .k-face.fit-2 .face { font-size: 8.7px; letter-spacing: -.02em; }
+
+/* Touch screens, including laptops with one: no double-tap zoom on controls, no long-press menus or
+   text selection on the keys and knobs, bigger keys and sliders, and no hover highlight left after a tap. */
+button, select, input, a, .chip { touch-action: manipulation; }
+.keyboard, .keyboard *, .console, .console *, .chip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.console-about { -webkit-user-select: text; user-select: text; }
+html[data-input='touch'] .k-face:hover, html[data-input='touch'] .k-tab:hover, html[data-input='touch'] .lever:hover .pedal-foot { filter: none; }
+html[data-input='touch'] .k-shank:hover .plate, html[data-input='touch'] .k-square:hover .plate { outline: none; }
+html[data-input='touch'] .stop button:hover { border-color: var(--line); }
+html[data-input='touch'] .stop button[aria-pressed='true']:hover { border-color: var(--accent); }
+@media (any-pointer: coarse) {
+  .keyboard { height: 156px; }
+  .keyboard.pedalboard { height: 104px; }
+  .controls .chip, .bar .chip, .demos .chip { min-height: 44px; min-width: 44px; }
+  .keyboards .shift select, .select select { min-height: 44px; }
+  .slider input { width: 160px; }
+  input[type='range'] { -webkit-appearance: none; appearance: none; height: 36px; background: transparent; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--control); border: 2px solid var(--paper); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+  input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--control); border: 2px solid var(--paper); }
+  .knob-wrap input[type='range'] { height: 30px; }
+  .lever { width: 104px; }
+  .pedal-foot { width: 56px; height: 36px; }
+}
+html[data-input='touch'] .chip:not(.on):not(:disabled):hover { border-color: var(--line); }
+html[data-input='touch'] .library a:hover { transform: none; box-shadow: var(--shadow-1); }
+/* Touch laptops and landscape tablets: the keys dock at the bottom of the screen (Keys at bottom), so
+   stops can be drawn while playing. With more manuals than fit, the docked panel scrolls. */
+.dock-chip { display: none; }
+@media (any-pointer: coarse) and (min-width: 1024px) and (max-height: 920px) {
+  .controls .dock-chip { display: inline-flex; align-items: center; }
+  html:has(.keyboards.dock) { scroll-padding-bottom: 44vh; }
+  .player > .keyboards.dock { position: sticky; bottom: 0; z-index: 5; max-height: 42vh; overflow-y: auto; overscroll-behavior: contain;
+    margin: 0 calc(-1 * clamp(16px, 4vw, 40px)); padding: 10px clamp(16px, 4vw, 40px) max(10px, env(safe-area-inset-bottom));
+    background: var(--paper); border-top: 1px solid var(--rule); box-shadow: 0 -8px 24px rgba(20, 20, 18, .12); }
+  .player > .keyboards.dock .keyboard { height: 120px; }
+  .player > .keyboards.dock .keyboard.pedalboard { height: 84px; }
+  .player > .keyboards.dock > .hint { display: none; }
+}
