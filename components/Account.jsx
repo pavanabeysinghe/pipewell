@@ -16,7 +16,7 @@ export default function Account() {
   useEffect(() => {
     let alive = true, timer = null;
     const hidden = () => { if (document.visibilityState === 'hidden') sync({ keepalive: true }); };
-    const choose = () => new Promise((resolve) => setAsking(() => resolve));
+    const choose = () => { setUser(null); return new Promise((resolve) => setAsking(() => resolve)); };
     const run = async () => {
       const r = await sync({ choose });
       if (!alive) return;
