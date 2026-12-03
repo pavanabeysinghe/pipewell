@@ -1,5 +1,6 @@
 import Shell from '../../components/Shell';
 import Compatibility from '../../components/Compatibility';
+import RestoreBackup from '../../components/RestoreBackup';
 import { SUPPORT_EMAIL, SISTER } from '../../lib/brand';
 
 export const metadata = { title: 'Support | Pipewell' };
@@ -23,7 +24,7 @@ export default function Page() {
       <div className="page narrow">
         <header className="page-head"><div><h1>Support</h1><p>What you need, and answers to common questions.</p></div></header>
         <Compatibility />
-        {HELP.map(([q, a]) => (<section className="card" key={q}><h2>{q}</h2><p>{a}</p></section>))}
+        {HELP.map(([q, a]) => (<section className="card" key={q}><h2>{q}</h2><p>{a}</p>{q === 'Saved settings' && <RestoreBackup />}</section>))}
         <section className="card">
           <h2>Still stuck?</h2>
           <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. The same address answers for <a href={SISTER.url}>{SISTER.name}</a>.</p>
