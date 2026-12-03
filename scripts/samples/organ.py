@@ -165,6 +165,25 @@ def dies_away(x):
     return rms(x[int(0.5 * r):int(0.6 * r)]) < rms(x[:int(0.1 * r)]) * 10 ** (-8 / 20)
 
 
+def rough_seam(a, loop):
+    """True when the waveform just before the loop end differs from just before its start by over 20% of the tone."""
+    ls, le = loop
+    rms = lambda y: float(np.sqrt(np.mean(np.square(y)))) + 1e-9
+    return rms(a[le - 64:le] - a[ls - 64:ls]) > 0.2 * rms(a[max(0, le - 4410):le])
+
+
+def held_quieter(release, held):
+    """True when a release is at least 8 dB below the held tone by 0.5 to 0.6 s (or ends sooner)."""
+    r = pack.RATE
+    if len(release) < int(0.6 * r):
+        return True
+    rms = lambda y: float(np.sqrt(np.mean(np.square(y)))) + 1e-9
+    return rms(release[int(0.5 * r):int(0.6 * r)]) < rms(held) * 10 ** (-8 / 20)
+
+
+assert held_quieter(np.zeros((30000, 1)), np.ones((100, 1))) and not held_quieter(np.ones((30000, 1)), np.ones((100, 1)))
+
+
 def pipe(path):
     loops, cue, wv = markers(path)
     a = decode(path, wv)
@@ -177,7 +196,9 @@ def pipe(path):
     made = False
     if ok:
         loop = max(ok, key=lambda l: l[1] - l[0])
-    else:
+    if ok and rough_seam(a, loop):  # markers moved from 48 kHz miss by a fraction of a sample: audible on top notes
+        ok = []
+    if not ok:
         loop, a = made_loop(a, onset)
         made = True
         if loop is None:
@@ -350,9 +371,15 @@ def convert(all_stops, set_id, only=(), expect=0.0, channels=2):
                 continue
             p = pipe(pipes[k])
             if channels == 1:
-                p['audio'] = p['audio'].mean(axis=1, keepdims=True)
+                # MONO=louder keeps, per pipe, the microphone that hears it louder: averaging a spaced pair cancels
+                # some notes by up to 20 dB and either mic alone has its own dips (Rotterdam).
+                ch = int(np.argmax(np.square(p['audio']).mean(axis=0)))
+                mix = (lambda x: x[:, ch:ch + 1]) if os.environ.get('MONO') == 'louder' else (lambda x: x.mean(axis=1, keepdims=True))
+                p['audio'] = mix(p['audio'])
                 if p['release'] is not None:
-                    p['release'] = p['release'].mean(axis=1, keepdims=True)
+                    p['release'] = mix(p['release'])
+            if p['release'] is not None and p['loop'] and not held_quieter(p['release'], p['audio'][p['loop'][0]:p['loop'][1]]):
+                p['release'] = None  # a tail still near the held level would keep the note sounding after release
             p['key'] = k
             made += p['made']
             notes.append(p)

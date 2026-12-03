@@ -6,8 +6,8 @@ using organ.py's per-pipe processing and packing.
 --list only prints the stops found. Stops with any pipe file missing are left out.
 
 Takes the front direct perspective of every stop (no tremmed ranks), the first attack of each pipe and
-its release for long held notes, and downmixes to mono. Sample paths are looked up under the
-OrganInstallationPackages/<package id> folder next to the ODF's folder, then under each extra folder
+its release for long held notes, and downmixes to mono (MONO=louder: the louder microphone of each pipe, for
+spaced-pair sets such as Rotterdam). Sample paths are looked up under the OrganInstallationPackages/<package id> folder next to the ODF's folder, then under each extra folder
 (a set unpacked in parts, such as part1 and part2). The ODF must be plain XML, not encrypted.
 """
 import os
@@ -57,8 +57,11 @@ def stops(t, roots):
 
     found = {}
     for st in t['Stop']:
+        # Older sets name the front ranks "Front: ..." and split multi-rank stops into L/R component ranks of the
+        # same keys; shortcut: take the L rank only (a stop has one pack), mix both if the chorus is missed.
         direct = [sr['d'] for sr in t['StopRank'] if sr.get('a') == st['a']
-                  and rank_name.get(sr['d'], '').startswith('Front (Direct)') and 'tremmed' not in rank_name[sr['d']]]
+                  and rank_name.get(sr['d'], '').startswith(('Front (Direct)', 'Front:'))
+                  and 'tremmed' not in rank_name[sr['d']] and '(R component)' not in rank_name[sr['d']]]
         pipes, missing = {}, 0
         for rid in direct:
             for p in by_rank.get(rid, []):

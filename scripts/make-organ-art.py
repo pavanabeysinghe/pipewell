@@ -306,6 +306,64 @@ b += R(0, 620, 720, 280, '#9a8a72')
 b = b.replace('height="280"', 'height="900"')
 files['noordbroek'] = svg(d, b0 + group(wide(b), 130, 600))
 
+# Caen Saint-Étienne: pale Caen stone with Romanesque round arches; a dark oak case with round towers crowned by carved figures.
+d = lg('stone', [(0, '#e9dfc9'), (1, '#c8b896')]) + lg('dark', [(0, '#5a3a22'), (1, '#2e1d10')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#stone)')
+for x in range(-60, 780, 160):
+    b0 += P(f'M{x} 560 V200 A80 80 0 0 1 {x + 160} 200 V560', 'none', ' stroke="#b3a27f" stroke-width="12"')
+for y in range(60, 560, 52):
+    b0 += R(0, y, 720, 2, '#d6c8aa')
+b = ''
+K = 'url(#dark)'
+Au = '#d9b24e'
+def ctower(x, w, top, bottom, n):
+    s = R(x, top, w, bottom - top, '#1c120a') + pipes(x + 6, bottom - 42, w - 12, n, arc(n, top + 22, top + 12), foot=34)
+    s += R(x - 6, top, 8, bottom - top, K) + R(x + w - 2, top, 8, bottom - top, K)
+    s += P(f'M{x - 10} {top} h{w + 20} q-{(w + 20) / 2:g} -36 -{w + 20:g} 0z', K) + R(x - 10, top - 3, w + 20, 5, Au)
+    s += R(x - 10, bottom, w + 20, 12, K) + R(x - 10, bottom, w + 20, 3, Au)
+    cx = x + w / 2
+    s += f'<circle cx="{cx:g}" cy="{top - 52}" r="9" fill="#efe6d2"/>' + P(f'M{cx - 10:g} {top - 42} h20 l4 30 h-28z', '#efe6d2')
+    return s
+b += R(176, 230, 368, 210, '#1c120a')
+b += pipes(244, 380, 66, 5, rise(5, 290, 262, False), foot=34) + pipes(410, 380, 66, 5, rise(5, 290, 262, True), foot=34)
+b += ctower(176, 64, 240, 430, 5) + ctower(480, 64, 240, 430, 5) + ctower(320, 80, 190, 436, 6)
+b += R(150, 444, 420, 28, K) + R(150, 444, 420, 4, Au) + R(150, 468, 420, 4, Au)
+b += R(264, 486, 192, 98, K) + pipes(278, 548, 164, 9, arc(9, 506, 494), foot=24) + R(256, 480, 208, 8, Au) + R(256, 584, 208, 12, K)
+b += R(0, 610, 720, 290, '#a89676')
+for x in range(0, 720, 60):
+    b += R(x, 610, 3, 290, '#8f7d5e')
+b = b.replace('height="290"', 'height="900"')
+files['caen'] = svg(d, b0 + group(wide(b), 120, 610))
+
+# Rotterdam Laurenskerk: a tall grey-white Gothic nave with long windows; a high case of four stacked divisions with brass chamade trumpets fanning out.
+d = lg('nave', [(0, '#cfd6da'), (1, '#9aa6ad')]) + lg('case', [(0, '#2f3b3f'), (1, '#1a2226')], 1, 0) + lg('brass', [(0, '#7a5a1c'), (0.5, '#f0d27a'), (1, '#8a6520')], 0, 1) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#nave)')
+for x in (40, 600):
+    b0 += P(f'M{x} 520 V140 Q{x + 40} 60 {x + 80} 140 V520z', '#e9eef0') + R(x + 38, 120, 4, 400, '#9aa6ad')
+b0 += P('M160 0 V560 M560 0 V560', 'none', ' stroke="#8b979e" stroke-width="16"')
+b = ''
+Cs = 'url(#case)'
+Br = 'url(#brass)'
+def rdtower(x, w, top, bottom, n):
+    s = R(x, top, w, bottom - top, '#10171a') + pipes(x + 5, bottom - 38, w - 10, n, flat(top + 10), foot=30)
+    s += R(x - 5, top, 7, bottom - top, Cs) + R(x + w - 2, top, 7, bottom - top, Cs) + R(x - 8, top - 10, w + 16, 12, Cs) + R(x - 8, bottom, w + 16, 10, Cs)
+    return s
+b += rdtower(300, 120, 120, 250, 7)
+b += rdtower(214, 76, 150, 250, 5) + rdtower(430, 76, 150, 250, 5)
+b += rdtower(190, 340, 270, 400, 15)
+b += rdtower(130, 50, 230, 400, 3) + rdtower(540, 50, 230, 400, 3)
+b += R(170, 440, 380, 24, Cs) + R(170, 440, 380, 4, '#c9a24a')
+for side in (-1, 1):
+    for k in range(7):
+        x1, y1 = 360 + side * (70 + k * 30), 486 - k * 5
+        b += P(f'M{360 + side * 14} 482 L{x1} {y1}', 'none', f' stroke="{Br}" stroke-width="7" stroke-linecap="round"')
+        b += f'<circle cx="{x1}" cy="{y1}" r="10" fill="#e7c25e" stroke="#8a6520" stroke-width="2"/>'
+b += R(330, 470, 60, 22, Cs)
+b += rdtower(286, 148, 510, 590, 8)
+b += R(0, 610, 720, 290, '#6d777c')
+b = b.replace('height="290"', 'height="900"')
+files['rotterdam'] = svg(d, b0 + group(wide(b), 100, 610))
+
 for name, s in files.items():
     open(OUT + name + '.svg', 'w').write(s)
     print(name, len(s))
