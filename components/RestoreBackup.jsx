@@ -11,7 +11,7 @@ export default function RestoreBackup() {
   return (
     <p role="status">
       {done ? 'Earlier settings restored.' : (
-        <>This browser kept its own settings from before it took your synced ones.{' '}
+        <>This browser kept its own settings from before it took your synced ones. Restoring them also replaces the Pipewell settings in your account.{' '}
           <button type="button" className="link" onClick={async () => { restore(); await sync(); setDone(true); }}>Restore them</button></>
       )}
     </p>
