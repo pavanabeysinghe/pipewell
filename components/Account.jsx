@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { config, signedIn, accountUrl, sync, savedUser, pending } from '../lib/account';
+import { config, signedIn, accountUrl, sync, savedUser, pending, forget } from '../lib/account';
 
 // The Sign in link in the header, and settings sync for people who sign in. Shows nothing unless
 // accounts are turned on at pavan.website.
@@ -20,7 +20,7 @@ export default function Account() {
     const run = async () => {
       const r = await sync({ choose });
       if (!alive) return;
-      if (!r) { if (!signedIn()) { setIn(false); setUser(null); } return; }
+      if (!r) { if (!signedIn()) { forget(); setIn(false); setUser(null); } return; }
       setUser(r.user);
       if (r.changed.includes('pw.theme')) { const t = localStorage.getItem('pw.theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; }
       // Settings for the organ that is open were changed by another device: offer a reload.
@@ -30,7 +30,7 @@ export default function Account() {
       if (!alive || !yes) return;
       setOn(true);
       setHref(accountUrl());
-      if (!signedIn()) return;
+      if (!signedIn()) { forget(); return; }
       setIn(true);
       setUser(savedUser());
       run();
@@ -51,7 +51,7 @@ export default function Account() {
         ? <a className="acct-link acct-in" href={href} aria-label={`Your account${name ? ', ' + name : ''}`} title="Your account">{name ? name.trim()[0].toUpperCase() : 'A'}</a>
         : <a className="acct-link" href={href} title="Optional: keep your settings on all your devices">Sign in</a>}
       {asking && (
-        <dialog ref={dlg} className="acct-dialog" aria-labelledby="acctChooseT" onCancel={(e) => { e.preventDefault(); answer(false); }}>
+        <dialog ref={dlg} className="acct-dialog" aria-labelledby="acctChooseT" onCancel={(e) => { e.preventDefault(); answer(null); }}>
           <h2 id="acctChooseT">Which settings should this device use?</h2>
           <p>Your account already has settings from another device, and this device has its own. Keeping this device’s settings replaces the ones in your account.</p>
           <p className="acct-note">If you use your synced settings, this device keeps a backup copy of its own.</p>
