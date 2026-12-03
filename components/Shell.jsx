@@ -60,6 +60,7 @@ export default function Shell({ children }) {
             <Link href="/">Instruments</Link>
             <Link href="/support/">Support</Link>
             <Link href="/credits/">Credits</Link>
+            <a href="https://pavan.website/privacy#pipewell">Privacy</a>
             <span className="sep" />
             <a href={SISTER.url}>{SISTER.name}: clean up scanned PDFs</a>
             <a href={SHEET_MUSIC}>Sheet music reader</a>
