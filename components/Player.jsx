@@ -8,6 +8,8 @@ import { DEMOS, schedule } from '../lib/demos';
 import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
 import { midiOut, PROGRAM, sounding as pitchOf } from '../lib/midiout';
 import Keyboard from './Keyboard';
+import Console from './Console';
+import { consoleFor } from '../lib/consoles';
 
 // Computer keys: the lower rows play the first manual, the upper rows the second (or an octave higher).
 const LOWER = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma', 'KeyL', 'Period', 'Semicolon', 'Slash'];
@@ -373,6 +375,7 @@ export default function Player({ id }) {
   };
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const organ = /organ/i.test(inst.type);
+  const layout = consoleFor(inst.id);
   const vibrato = inst.type === 'Tonewheel organ';
   const slider = (label, key, min = 0, max = 1) => (
     <label className="slider">{label}
@@ -402,6 +405,10 @@ export default function Player({ id }) {
         </div>
       </header>
 
+      {layout ? (
+        <Console inst={inst} cfg={layout} on={on} toggle={toggle} levels={levels}
+          setLevel={tuneLevels ? (id, v) => { engine().stopAll(); setLevels((l) => ({ ...l, [id]: v })); } : null} />
+      ) : (
       <section className="stops" aria-label="Stops">
         {inst.divisions.map((d) => (
           <div className="division" key={d.id}>
@@ -435,6 +442,7 @@ export default function Player({ id }) {
           </div>
         )}
       </section>
+      )}
 
       <section className="bar" aria-label="Presets">
         <strong>Presets</strong>

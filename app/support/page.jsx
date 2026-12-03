@@ -12,6 +12,7 @@ const HELP = [
   ['Transposing', 'Transpose in the sound bar moves everything you play. The small number beside each keyboard’s name moves that manual alone, for example to play a melody an octave up on one manual.'],
   ['Playing without internet', 'On the instrument list choose Save for offline while you are online. This saves the recorded organs and piano too (about 300 MB). Stops you have already played are kept for offline use anyway.'],
   ['A stop sounds thin at first', 'Recorded stops download the first time you draw them, and play a synthesised stand-in for a second or two until they arrive. After that they load from this device.'],
+  ['Why the stops look different on each organ', 'Each recorded organ shows its stops the way its real console does: knobs on jambs either side of the keys, rows of tablets over the keys, or foot levers for the couplers. A drawn knob is lit in gold, a coupler in green. On a phone the jambs stack, left side first.'],
   ['Saved settings', 'Your stops and presets stay in this browser only. Clearing browser data removes them.']
 ];
 

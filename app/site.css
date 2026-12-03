@@ -281,3 +281,133 @@ footer.site a { color: var(--band-strong); text-decoration-color: var(--band-acc
 .sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .sheet-head > div { flex: 1 1 320px; }
 .sheet-frame { display: block; width: 100%; border: 0; border-radius: var(--r-m); background: var(--paper); }
+
+/* Real consoles (lib/consoles.js): each recorded organ's stops laid out as on the instrument.
+   The timber and knobs are objects, so they keep their colours in dark mode too. */
+.console { --wood: #C79A62; --wood-2: #B0844F; --grain: rgba(0, 0, 0, .05); --plate: #F4ECDA; --plate-ink: #2A2118;
+  --cap: #F7F3EA; --cap-edge: #2F2219; --face-ink: #1B1B1A; --lit: #E7BE62; --lit-ink: #1B1B1A; --reed: #A3271C;
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; border-radius: var(--r-m);
+  background: linear-gradient(180deg, var(--wood) 0%, var(--wood-2) 100%); color: var(--plate-ink); box-shadow: var(--shadow-2); }
+.wood-maple { --wood: #E9D6B1; --wood-2: #D7BE92; }
+.wood-oak { --wood: #6E4C2E; --wood-2: #573A22; }
+.wood-walnut { --wood: #6A4128; --wood-2: #4F2F1C; }
+.wood-pine { --wood: #CC9256; --wood-2: #B47842; }
+.wood-teak { --wood: #7C4026; --wood-2: #64311C; }
+.wood-ebony { --wood: #3A302A; --wood-2: #29221E; }
+.wood-painted { --wood: #E2E0D9; --wood-2: #CFCCC2; }
+.console-about { font-size: 13.5px; line-height: 1.45; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .78); color: #2A2118; max-width: 72ch; }
+.console-body { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: start; }
+.jamb { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.jamb.left { justify-content: flex-end; }
+.jamb.right { justify-content: flex-start; }
+.block { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--grain); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -2px 0 rgba(0, 0, 0, .12); }
+.nameplate { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; align-self: center; padding: 4px 10px; border-radius: 6px;
+  background: var(--plate); color: var(--plate-ink); font: 700 12.5px/1.25 var(--sans); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); max-width: 100%; }
+.nameplate .count { font: 500 11.5px/1 var(--sans); color: #6B5E4D; }
+.knobs { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 10px; justify-content: center; }
+.knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.knob-wrap input { width: 72px; height: 14px; accent-color: var(--lit); }
+
+/* Round knob with its name on a porcelain face */
+.knob { color: var(--face-ink); transition: transform .12s, box-shadow .12s; }
+.k-face { width: 76px; height: 76px; border-radius: 50%; padding: 0; border: 4px solid var(--cap-edge);
+  background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, var(--cap) 55%, #DED6C6 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 3px 6px rgba(0, 0, 0, .25); }
+.k-face .face { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 3px; text-align: center;
+  font: 600 10.5px/1.12 var(--sans); letter-spacing: -.01em; overflow-wrap: normal; hyphens: manual; }
+.k-face .ft { font-weight: 800; font-size: 11px; margin-top: 1px; }
+.k-face.reed { color: var(--reed); }
+.k-face[aria-pressed='true'] { transform: scale(1.08); box-shadow: 0 0 0 3px var(--lit), 0 0 0 5px rgba(0, 0, 0, .55), 0 10px 16px rgba(0, 0, 0, .45); }
+.k-face.coupler { border-style: double; border-width: 5px; }
+.k-face.coupler[aria-pressed='true'] { box-shadow: 0 0 0 3px #5DB3A8, 0 0 0 5px rgba(0, 0, 0, .55), 0 10px 16px rgba(0, 0, 0, .45); }
+.cap-dark .k-face { --cap: #2B2724; --face-ink: #F4ECDA; background: radial-gradient(circle at 38% 30%, #5B544D 0%, #2B2724 60%, #141210 100%); }
+
+/* Turned or square knob, with the name on a label beside it */
+.k-shank, .k-square { display: flex; align-items: center; gap: 8px; min-height: 46px; min-width: 150px; padding: 4px 6px; border-radius: 10px; text-align: left; }
+.k-shank .cap, .k-square .cap { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--cap-edge);
+  background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, var(--cap) 55%, #D3CAB8 100%); box-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .3); transition: transform .12s, box-shadow .12s; }
+.k-square .cap { border-radius: 6px; background: linear-gradient(145deg, #B98252, #8A5A33); border-color: #4A2A16; }
+.cap-dark .k-shank .cap { background: radial-gradient(circle at 38% 30%, #6A625A 0%, #2A2622 60%, #11100E 100%); border-color: #11100E; }
+.k-shank .plate, .k-square .plate { flex: 1; padding: 5px 8px; border-radius: 4px; background: var(--plate); color: var(--plate-ink); font: 600 12.5px/1.2 var(--sans); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.k-shank .ft, .k-square .ft { font-weight: 800; white-space: nowrap; }
+.k-shank[aria-pressed='true'] .cap, .k-square[aria-pressed='true'] .cap { transform: scale(1.14); box-shadow: 0 0 0 3px var(--lit), 0 0 0 5px rgba(0, 0, 0, .55), 0 8px 12px rgba(0, 0, 0, .45); }
+.k-shank[aria-pressed='true'] .plate, .k-square[aria-pressed='true'] .plate { background: var(--lit); color: var(--lit-ink); }
+.k-shank.coupler[aria-pressed='true'] .plate, .k-square.coupler[aria-pressed='true'] .plate { background: #5DB3A8; }
+.k-shank.coupler[aria-pressed='true'] .cap, .k-square.coupler[aria-pressed='true'] .cap { box-shadow: 0 0 0 3px #5DB3A8, 0 0 0 5px rgba(0, 0, 0, .55); }
+
+/* Tilting tablets in rows over the keys (Walcker, 1913) */
+.knobs-tab .console-body { grid-template-columns: 1fr; }
+.knobs-tab .above { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+.knobs-tab .above .block { width: 100%; }
+.knobs-tab .knobs { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); justify-content: stretch; }
+.k-tab { width: 100%; min-height: 62px; padding: 6px 4px; border-radius: 4px 4px 10px 10px; background: linear-gradient(180deg, #FFFDF7, #ECE5D5);
+  border: 1px solid rgba(0, 0, 0, .35); box-shadow: 0 4px 0 #9C9180, 0 5px 6px rgba(0, 0, 0, .35); transform-origin: 50% 0; }
+.k-tab .face { display: flex; flex-direction: column; align-items: center; font: 600 11px/1.15 var(--sans); letter-spacing: -.01em; }
+.k-tab .ft { font-weight: 800; }
+.k-tab.reed { color: var(--reed); }
+.k-tab[aria-pressed='true'] { background: linear-gradient(180deg, #F6D58C, var(--lit)); transform: perspective(200px) rotateX(-14deg) translateY(2px); box-shadow: 0 1px 0 #8C6A2A, 0 0 0 2px rgba(0, 0, 0, .55); }
+.k-tab.coupler { background: linear-gradient(180deg, #F3F7F6, #D6E3E0); }
+.k-tab.coupler[aria-pressed='true'] { background: linear-gradient(180deg, #8FD0C7, #5DB3A8); }
+
+/* A small organ's knobs in a row over the keys */
+.desk { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; }
+.above { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.manuals { display: flex; flex-direction: column; gap: 5px; width: 170px; align-self: center; padding: 8px; border-radius: 8px; background: rgba(0, 0, 0, .22); }
+.manual { height: 26px; border-radius: 3px; background: repeating-linear-gradient(90deg, #F8F6F0 0 9px, #BDB6A8 9px 10px); position: relative; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+.manual::before { content: ""; position: absolute; inset: 0 0 45% 0; background: repeating-linear-gradient(90deg, transparent 0 6px, #1C1B1A 6px 11px, transparent 11px 13px, #1C1B1A 13px 18px, transparent 18px 23px, transparent 23px 29px, #1C1B1A 29px 34px, transparent 34px 36px, #1C1B1A 36px 41px, transparent 41px 43px, #1C1B1A 43px 48px, transparent 48px 50px, transparent 50px 70px); opacity: .9; }
+.manual span { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); padding: 0 5px; border-radius: 3px; background: rgba(248, 246, 240, .95); font: 700 9.5px/1.4 var(--sans); color: #2A2118; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+.knobs-tab .manuals, .console.no-desk .manuals { width: min(340px, 100%); }
+
+/* Terraced French jambs: each division a step, the outer ones set back */
+.jambs-terraced .jamb { flex-direction: column; flex-wrap: nowrap; }
+.jambs-terraced .jamb.left { align-items: flex-end; }
+.jambs-terraced .block { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 0 rgba(0, 0, 0, .14), 0 8px 10px rgba(0, 0, 0, .12); }
+.jambs-terraced .jamb.left .block:nth-child(1), .jambs-terraced .jamb.right .block:nth-last-child(1) { opacity: .98; }
+.jambs-terraced .jamb.left .block:not(:last-child) { margin-right: 18px; }
+.jambs-terraced .jamb.right .block:not(:first-child) { margin-left: 18px; }
+
+/* Couplers as foot levers above the pedalboard */
+.levers { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
+.lever-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lever { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; }
+.lever-label { min-height: 30px; display: flex; align-items: center; text-align: center; padding: 3px 6px; border-radius: 4px; background: var(--plate); color: var(--plate-ink); font: 600 11px/1.2 var(--sans); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.pedal-foot { width: 46px; height: 30px; border-radius: 6px 6px 16px 16px; background: linear-gradient(180deg, #E5E1D8, #9D978B); border: 1px solid #3B3731; box-shadow: 0 5px 0 #3B3731; transition: transform .12s, box-shadow .12s; }
+.lever[aria-pressed='true'] .pedal-foot { transform: translateY(4px); box-shadow: 0 1px 0 #3B3731, 0 0 0 3px #5DB3A8; background: linear-gradient(180deg, #A9DCD5, #5DB3A8); }
+.lever[aria-pressed='true'] .lever-label { background: #5DB3A8; color: #10221F; }
+
+@media (hover: hover) {
+  .k-face:hover, .k-tab:hover { filter: brightness(1.04); }
+  .k-shank:hover .plate, .k-square:hover .plate { outline: 2px solid rgba(0, 0, 0, .4); }
+  .lever:hover .pedal-foot { filter: brightness(1.06); }
+}
+.knob:focus-visible, .lever:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; box-shadow: 0 0 0 6px #1B1B1A; }
+
+/* Narrower screens: the jambs stack, left first, and each block wraps its knobs to fit. */
+@media (max-width: 1023px) {
+  .console-body { grid-template-columns: 1fr; }
+  .console .desk { order: -1; }
+  .console .manuals { display: none; }
+  .jamb, .jambs-terraced .jamb { flex-direction: column; flex-wrap: nowrap; align-items: stretch !important; }
+  .jambs-terraced .block { margin: 0 !important; }
+  .block { width: 100%; }
+  .knobs { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); justify-items: center; }
+  .knobs-shank .knobs, .knobs-square .knobs { grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); justify-items: stretch; }
+  .k-shank, .k-square { width: 100%; min-width: 0; }
+}
+@media (max-width: 639px) {
+  .console { padding: 10px; margin: 0 -6px; gap: 10px; }
+  .block { padding: 8px; }
+  .k-face { width: 72px; height: 72px; }
+  .knobs { gap: 8px; }
+  .levers .lever { width: 84px; }
+}
+.knobs-shank .knob-wrap, .knobs-square .knob-wrap { align-items: stretch; }
+.knobs-shank .k-shank, .knobs-square .k-square { width: 100%; }
+.knobs-shank .knob-wrap input, .knobs-square .knob-wrap input { width: auto; margin-left: 46px; }
+@media (max-width: 639px) {
+  .knobs { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px 4px; }
+  .k-face { width: 70px; height: 70px; }
+  .k-face[aria-pressed='true'] { transform: scale(1.03); }
+}
+.k-face.coupler .face { font-size: 9px; line-height: 1.1; }
+.k-face.fit-1 .face { font-size: 9.6px; } .k-face.fit-2 .face { font-size: 8.7px; letter-spacing: -.02em; }
