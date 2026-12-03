@@ -1,4 +1,5 @@
 'use client';
+import { useLayoutEffect, useRef } from 'react';
 import { tap } from '../lib/tap';
 // An organ's stops laid out as on its real console (see lib/consoles.js): jambs either side of the
 // manuals, tablets over the keys, or foot levers for the couplers. On a phone the jambs stack.
@@ -36,7 +37,40 @@ function Knob({ item, kind, coupler, on, toggle, level, setLevel, red }) {
   );
 }
 
-export default function Console({ inst, cfg, on, toggle, levels, setLevel }) {
+// Shrinks (or grows) an area with CSS zoom until everything in it shows without scrolling.
+function fitZoom(el, max = 1.25, min = 0.4) {
+  const fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+  el.style.zoom = max;
+  if (fits()) return;
+  let lo = min, hi = max;
+  for (let i = 0; i < 9; i++) {
+    const mid = (lo + hi) / 2;
+    el.style.zoom = mid;
+    if (fits()) lo = mid; else hi = mid;
+  }
+  el.style.zoom = lo;
+}
+
+export default function Console({ inst, cfg, on, toggle, levels, setLevel, stage = false, keys = null, rail = null }) {
+  const root = useRef(null);
+  // On a wide screen every stop shows at a glance: each jamb (and any tablets over the keys) is sized to fit.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!stage || !el) {
+      el?.querySelectorAll('.jamb, .above').forEach((x) => { x.style.zoom = ''; });
+      return undefined;
+    }
+    let frame = 0;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => el.querySelectorAll('.jamb, .above').forEach((x) => fitZoom(x, x.classList.contains('above') ? 1 : 1.25)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
+  }, [stage, inst, Boolean(setLevel)]);
+
   const kind = cfg.knob;
   const knobOf = (item, coupler) => (
     <Knob key={item.id} item={item} kind={kind} coupler={coupler} on={on.has(item.id)} toggle={toggle}
@@ -74,32 +108,38 @@ export default function Console({ inst, cfg, on, toggle, levels, setLevel }) {
   const right = loose.length ? [...(cfg.right || []), { couplers: loose, cols: 1 }] : cfg.right || [];
   const manuals = inst.divisions.filter((d) => !d.pedal).reverse();
 
+  const leverRow = levers.length > 0 && (
+    <div className="levers" role="group" aria-label="Couplers">
+      <h3 className="nameplate">Couplers<span className="count">{levers.filter((c) => on.has(c.id)).length}/{levers.length}</span></h3>
+      <div className="lever-row">
+        {levers.map((c) => (
+          <button type="button" key={c.id} className="lever" aria-pressed={on.has(c.id)} {...tap(() => toggle(c.id))}>
+            <span className="lever-label">{c.name}</span><span className="pedal-foot" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  // On a wide screen the keys sit between the jambs, the presets on a rail above, the levers below the keys.
   return (
-    <section className={`stops console wood-${cfg.wood} knobs-${kind} ${cfg.cap === 'dark' ? 'cap-dark' : ''} jambs-${cfg.jambs || 'flat'}`} aria-label="Stops"
+    <section ref={root} className={`stops console wood-${cfg.wood} knobs-${kind} ${cfg.cap === 'dark' ? 'cap-dark' : ''} jambs-${cfg.jambs || 'flat'} ${stage ? 'staged' : ''} ${!cfg.left?.length && !right.length ? 'no-jambs' : ''}`} aria-label="Stops"
       onContextMenu={(e) => e.preventDefault()}>
-      {cfg.about && <p className="console-about">{cfg.about}</p>}
+      {stage ? rail && <div className="rail">{rail}</div> : cfg.about && <p className="console-about">{cfg.about}</p>}
       <div className="console-body">
         {cfg.left?.length > 0 && <div className="jamb left">{cfg.left.map((b, n) => block(b, `l${n}`))}</div>}
         <div className="desk">
           {cfg.above?.length > 0 && <div className="above">{cfg.above.map((b, n) => block(b, `a${n}`))}</div>}
-          <div className="manuals" aria-hidden="true">
-            {manuals.map((d) => <div className="manual" key={d.id}><span>{d.name}</span></div>)}
-          </div>
+          {keys || (
+            <div className="manuals" aria-hidden="true">
+              {manuals.map((d) => <div className="manual" key={d.id}><span>{d.name}</span></div>)}
+            </div>
+          )}
+          {stage && leverRow}
         </div>
         {right.length > 0 && <div className="jamb right">{right.map((b, n) => block(b, `r${n}`))}</div>}
       </div>
-      {levers.length > 0 && (
-        <div className="levers" role="group" aria-label="Couplers">
-          <h3 className="nameplate">Couplers<span className="count">{levers.filter((c) => on.has(c.id)).length}/{levers.length}</span></h3>
-          <div className="lever-row">
-            {levers.map((c) => (
-              <button type="button" key={c.id} className="lever" aria-pressed={on.has(c.id)} {...tap(() => toggle(c.id))}>
-                <span className="lever-label">{c.name}</span><span className="pedal-foot" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {!stage && leverRow}
     </section>
   );
 }

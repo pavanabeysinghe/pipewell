@@ -29,8 +29,26 @@ const store = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 };
 
+// Wide landscape screens (16:9, 16:10) play the organ as a console: jambs either side of the keys,
+// filling the screen, with the presets on a rail above.
+const STAGE = '(min-width: 1200px) and (min-aspect-ratio: 4/3)';
+function useMedia(query) {
+  const [match, setMatch] = useState(false);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const set = () => setMatch(m.matches);
+    set();
+    m.addEventListener('change', set);
+    return () => m.removeEventListener('change', set);
+  }, [query]);
+  return match;
+}
+
 export default function Player({ id }) {
   const inst = useMemo(() => findInstrument(id), [id]);
+  const layout = consoleFor(inst.id);
+  const wide = useMedia(STAGE);
+  const stage = wide && Boolean(layout);
   const saved = useMemo(() => stored(`pw.organ.${inst.id}`, {}), [inst]);
   const valid = useMemo(() => new Set(allIds(inst)), [inst]);
 
@@ -155,6 +173,22 @@ export default function Player({ id }) {
     check();
     return onSamples(check);
   }, [inst, on]);
+
+  // On a wide screen the console fills the rest of the window, so stops and keys show together.
+  useEffect(() => {
+    if (!stage) return undefined;
+    const el = document.querySelector('.console.staged');
+    if (!el) return undefined;
+    const fit = () => {
+      const top = el.getBoundingClientRect().top + scrollY;
+      el.style.setProperty('--fit', `${Math.max(560, innerHeight - top - 14)}px`);
+    };
+    fit();
+    addEventListener('resize', fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(document.querySelector('.player .page-head'));
+    return () => { removeEventListener('resize', fit); ro.disconnect(); };
+  }, [stage, inst]);
 
   useEffect(() => {
     document.title = `${inst.name} | Pipewell`;
@@ -377,7 +411,6 @@ export default function Player({ id }) {
   };
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const organ = /organ/i.test(inst.type);
-  const layout = consoleFor(inst.id);
   const vibrato = inst.type === 'Tonewheel organ';
   const slider = (label, key, min = 0, max = 1) => (
     <label className="slider">{label}
@@ -385,12 +418,66 @@ export default function Player({ id }) {
     </label>
   );
 
+  const presetsBar = (
+    <section className="bar" aria-label="Presets">
+      <strong>Presets</strong>
+      {Object.entries(inst.presets).map(([name, list]) => (
+        <button type="button" key={name} className={`chip ${active === name ? 'on' : ''}`} {...tap(() => preset(name, list))}>{name}</button>
+      ))}
+      <span className="sep" />
+      <button type="button" className={`chip ${setting ? 'on' : ''}`} aria-pressed={setting} {...tap(() => setSetting((v) => !v))}>Set</button>
+      {[1, 2, 3, 4, 5, 6].map((n) => (
+        <button type="button" key={n} className={`chip ${active === `m${n}` ? 'on' : ''} ${memories[n] ? '' : 'blank'}`}
+          aria-label={`Memory ${n}`} {...tap(() => memory(n))}>{n}</button>
+      ))}
+      <button type="button" className="chip" {...tap(() => preset('off', []))}>Cancel all</button>
+      {setting && <span className="hint">Choose a number to save the current stops.</span>}
+    </section>
+  );
+  const playControls = (
+    <>
+        {slider('Volume', 'volume')}
+        {inst.divisions.some((d) => d.enclosed) && slider(vibrato ? 'Expression' : 'Swell pedal', 'swell')}
+        {organ && <button type="button" className={`chip ${settings.tremulant ? 'on' : ''}`} aria-pressed={settings.tremulant}
+          title={vibrato ? 'Adds a gentle vibrato' : 'Wavers the Swell division'} disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
+          {...tap(() => setSettings((s) => ({ ...s, tremulant: !s.tremulant })))}>{vibrato ? 'Vibrato' : 'Tremulant'}</button>}
+        {inst.divisions.some((d) => d.pedal) && <button type="button" className={`chip auto ${autoPedal ? 'on' : ''}`} aria-pressed={autoPedal}
+          title="Your lowest note also plays the pedal" {...tap(() => setAutoPedal((v) => !v))}>Auto pedal</button>}
+        {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
+          onPointerLeave={() => pedalDown(false)} onPointerCancel={() => pedalDown(false)} onContextMenu={(e) => e.preventDefault()}>Sustain (hold, or Space)</button>}
+    </>
+  );
+  const keyboards = (
+    <section className={`keyboards ${dock && !stage ? 'dock' : ''}`} aria-label="Keyboards">
+      {/* Upper manuals on top, the pedal board at the bottom, as on a real console. */}
+      {[...inst.divisions.filter((d) => !d.pedal).reverse(), ...inst.divisions.filter((d) => d.pedal)].map((d) => (
+          <div key={d.id}>
+            <h3>{d.name}
+              {inst.divisions.length > 1 && (
+                <label className="shift" title={`Transpose the ${d.name} only`}>
+                  <span className="sr-only">{d.name} transpose</span>
+                  <select value={shift[d.id] || 0} onChange={(e) => { releaseAll(); setShift({ ...shift, [d.id]: Number(e.target.value) }); }}>
+                    {Array.from({ length: 25 }, (_, i) => i - 12).map((n) => <option key={n} value={n}>{n === 0 ? '0' : n > 0 ? `+${n}` : n}</option>)}
+                  </select>
+                </label>
+              )}
+            </h3>
+            <Keyboard division={d} lit={lit[d.id] || {}} onDown={down} onUp={up} />
+          </div>
+        ))}
+      <p className="hint">
+        Play with the mouse, touch, or your computer keys (Z to M and Q to P rows). Key colours:{' '}
+        <span className="played-text">gold played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
+      </p>
+    </section>
+  );
+
   return (
-    <div className="page player">
+    <div className={`page player ${stage ? 'stage' : ''}`}>
       <header className="page-head">
         <div>
           <h1>{inst.name}</h1>
-          <p>{inst.type} · {inst.place}</p>
+          <p>{inst.type} · {inst.place}{stage && layout?.about ? <span className="about-inline"> · {layout.about}</span> : null}</p>
           {loading && loading.ready + loading.failed < loading.total && (
             <p className="hint loading" role="status">Loading recorded sound: {loading.ready} of {loading.total} stops ready. Stops still loading play a synthesised stand-in.</p>
           )}
@@ -408,7 +495,8 @@ export default function Player({ id }) {
       </header>
 
       {layout ? (
-        <Console inst={inst} cfg={layout} on={on} toggle={toggle} levels={levels}
+        <Console inst={inst} cfg={layout} on={on} toggle={toggle} levels={levels} stage={stage} keys={stage ? keyboards : null}
+          rail={stage ? <>{presetsBar}<section className="bar play" aria-label="Playing">{playControls}</section></> : null}
           setLevel={tuneLevels ? (id, v) => { engine().stopAll(); setLevels((l) => ({ ...l, [id]: v })); } : null} />
       ) : (
       <section className="stops" aria-label="Stops">
@@ -446,32 +534,11 @@ export default function Player({ id }) {
       </section>
       )}
 
-      <section className="bar" aria-label="Presets">
-        <strong>Presets</strong>
-        {Object.entries(inst.presets).map(([name, list]) => (
-          <button type="button" key={name} className={`chip ${active === name ? 'on' : ''}`} {...tap(() => preset(name, list))}>{name}</button>
-        ))}
-        <span className="sep" />
-        <button type="button" className={`chip ${setting ? 'on' : ''}`} aria-pressed={setting} {...tap(() => setSetting((v) => !v))}>Set</button>
-        {[1, 2, 3, 4, 5, 6].map((n) => (
-          <button type="button" key={n} className={`chip ${active === `m${n}` ? 'on' : ''} ${memories[n] ? '' : 'blank'}`}
-            aria-label={`Memory ${n}`} {...tap(() => memory(n))}>{n}</button>
-        ))}
-        <button type="button" className="chip" {...tap(() => preset('off', []))}>Cancel all</button>
-        {setting && <span className="hint">Choose a number to save the current stops.</span>}
-      </section>
+      {!stage && presetsBar}
 
       <section className="bar controls" aria-label="Sound">
-        {slider('Volume', 'volume')}
+        {!stage && playControls}
         {slider('Reverb', 'reverb')}
-        {inst.divisions.some((d) => d.enclosed) && slider(vibrato ? 'Expression' : 'Swell pedal', 'swell')}
-        {organ && <button type="button" className={`chip ${settings.tremulant ? 'on' : ''}`} aria-pressed={settings.tremulant}
-          title={vibrato ? 'Adds a gentle vibrato' : 'Wavers the Swell division'} disabled={!inst.divisions.some((d) => d.enclosed)} hidden={!inst.divisions.some((d) => d.enclosed)}
-          {...tap(() => setSettings((s) => ({ ...s, tremulant: !s.tremulant })))}>{vibrato ? 'Vibrato' : 'Tremulant'}</button>}
-        {inst.divisions.some((d) => d.pedal) && <button type="button" className={`chip auto ${autoPedal ? 'on' : ''}`} aria-pressed={autoPedal}
-          title="Your lowest note also plays the pedal" {...tap(() => setAutoPedal((v) => !v))}>Auto pedal</button>}
-        {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
-          onPointerLeave={() => pedalDown(false)} onPointerCancel={() => pedalDown(false)} onContextMenu={(e) => e.preventDefault()}>Sustain (hold, or Space)</button>}
         <button type="button" className={`chip ${tuneLevels ? 'on' : ''}`} aria-pressed={tuneLevels} title="Show a level slider under each stop"
           onClick={() => setTuneLevels(!tuneLevels)}>Stop levels</button>
         <button type="button" className={`chip dock-chip ${dock ? 'on' : ''}`} aria-pressed={dock} title="Keep the keys at the bottom of the screen while you draw stops"
@@ -488,28 +555,7 @@ export default function Player({ id }) {
         </label>
       </section>
 
-      <section className={`keyboards ${dock ? 'dock' : ''}`} aria-label="Keyboards">
-        {/* Upper manuals on top, the pedal board at the bottom, as on a real console. */}
-        {[...inst.divisions.filter((d) => !d.pedal).reverse(), ...inst.divisions.filter((d) => d.pedal)].map((d) => (
-            <div key={d.id}>
-              <h3>{d.name}
-                {inst.divisions.length > 1 && (
-                  <label className="shift" title={`Transpose the ${d.name} only`}>
-                    <span className="sr-only">{d.name} transpose</span>
-                    <select value={shift[d.id] || 0} onChange={(e) => { releaseAll(); setShift({ ...shift, [d.id]: Number(e.target.value) }); }}>
-                      {Array.from({ length: 25 }, (_, i) => i - 12).map((n) => <option key={n} value={n}>{n === 0 ? '0' : n > 0 ? `+${n}` : n}</option>)}
-                    </select>
-                  </label>
-                )}
-              </h3>
-              <Keyboard division={d} lit={lit[d.id] || {}} onDown={down} onUp={up} />
-            </div>
-          ))}
-        <p className="hint">
-          Play with the mouse, touch, or your computer keys (Z to M and Q to P rows). Key colours:{' '}
-          <span className="played-text">gold played</span>, <span className="coupled-text">green coupled</span>, <span className="auto-text">blue auto pedal</span>.
-        </p>
-      </section>
+      {!stage && keyboards}
 
       <section className="card sheet" aria-labelledby="sheet-title">
         <div className="sheet-head">

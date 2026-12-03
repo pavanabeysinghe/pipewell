@@ -451,3 +451,78 @@ html[data-input='touch'] .library a:hover { transform: none; box-shadow: var(--s
   .player > .keyboards.dock .keyboard.pedalboard { height: 84px; }
   .player > .keyboards.dock > .hint { display: none; }
 }
+
+/* Wide screens (16:9, 16:10): every page uses the full width. */
+.wrap { max-width: 2560px; padding: 0 clamp(16px, 2.6vw, 56px); }
+@media (min-width: 1100px) {
+  /* Text pages flow into columns instead of one narrow strip. */
+  .page.narrow { max-width: none; display: block; columns: 400px auto; column-gap: 20px; }
+  .page.narrow > * { break-inside: avoid; margin-bottom: 20px; }
+  .page.narrow > .page-head { column-span: all; margin-bottom: 24px; }
+  .library { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}
+
+/* The organ as a console on a wide screen: jambs either side of the keys, presets on a rail above,
+   coupler levers under the keys, all fitted to the screen's height (Player sets --fit). */
+.player.stage { gap: 10px; padding-top: 14px; padding-bottom: 28px; }
+.player.stage .page-head { flex-wrap: nowrap; align-items: center; gap: 24px; }
+.player.stage .page-head > div:first-child { flex: 0 1 auto; min-width: 0; }
+.player.stage .page-head h1 { font-size: clamp(1.5rem, .9rem + 1.3vw, 2.3rem); white-space: nowrap; }
+.player.stage .page-head p { margin-top: 2px; font-size: 14px; }
+.player.stage .about-inline { color: var(--muted); }
+.player.stage .demos { flex: 1 1 0; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 2px 0; }
+.player.stage .demos .chip { flex: none; white-space: nowrap; min-height: 34px; padding: 4px 12px; font-size: 13.5px; }
+.console.staged { --k: 80px; --keys: clamp(560px, 40vw, 1120px);
+  height: var(--fit, calc(100dvh - 24px)); min-height: 560px; padding: 10px; gap: 8px; }
+.staged .rail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 6px 10px; border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+.staged .rail .bar { gap: 6px; font-size: 13.5px; }
+.staged .rail .chip { min-height: 38px; padding: 6px 12px; }
+.staged .rail .slider input { width: clamp(90px, 7vw, 150px); }
+.staged .rail .hint { font-size: 12.5px; }
+.staged .console-body { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) var(--keys) minmax(0, 1fr); align-items: stretch; gap: 10px; }
+.staged.knobs-tab .console-body { grid-template-columns: 1fr; }
+.staged .jamb, .staged.jambs-terraced .jamb { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; min-height: 0; overflow: hidden; padding: 2px; }
+.staged .jamb .block { width: 100%; margin: 0 !important; padding: 8px; }
+.staged .knobs { grid-template-columns: repeat(auto-fill, minmax(calc(var(--k) + 4px), 1fr)); justify-items: center; gap: 6px 4px; }
+.staged .k-face { width: var(--k); height: var(--k); }
+.staged.knobs-shank .knobs, .staged.knobs-square .knobs { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); justify-items: stretch; }
+.staged .k-shank, .staged .k-square { min-width: 0; width: 100%; }
+.staged .desk { min-height: 0; gap: 8px; }
+.staged .desk .above { flex: 0 1 auto; min-height: 0; max-height: 60%; overflow: hidden; }
+.staged.knobs-tab .knobs { justify-items: stretch; }
+.staged.knobs-tab .knob-wrap { align-items: stretch; }
+.staged .desk .above .knobs { grid-template-columns: repeat(auto-fill, minmax(calc(var(--k) + 4px), 1fr)); }
+.staged.knobs-tab .desk .above .knobs { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.staged.knobs-tab .k-tab { min-height: 54px; }
+.staged .keyboards { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(0, 0, 0, .28); }
+.staged .keyboards > div { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.staged .keyboards > div:has(.pedalboard) { flex-grow: .75; }
+.staged .keyboards h3 { margin: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; font: 700 11.5px/1.2 var(--sans); color: #F4ECDA; overflow-wrap: anywhere; }
+.staged .keyboards .shift select { min-height: 26px; padding: 1px 8px; font-size: 11.5px; }
+.staged .keyboard-scroll { min-height: 0; height: 100%; overflow: hidden; padding: 8px 4px 4px; border-radius: 8px; }
+.staged .keyboard, .staged .keyboard.pedalboard { height: 100%; min-width: 0 !important; }
+.staged .keyboards > .hint { display: none; }
+.staged .levers { flex: none; padding: 6px; gap: 4px; }
+.staged .levers .nameplate { display: none; }
+.staged .lever-row { gap: 6px; }
+.staged .lever { width: 92px; gap: 4px; }
+.staged .lever-label { min-height: 26px; font-size: 10.5px; }
+.staged .pedal-foot { width: 44px; height: 24px; }
+
+.staged .k-face .face { font-size: 11.5px; letter-spacing: -.015em; }
+.staged .k-face .ft { font-size: 12px; }
+.staged .k-face.fit-1 .face { font-size: 10.4px; }
+.staged .k-face.fit-2 .face { font-size: 9.4px; }
+.player.stage .about-inline { display: none; }
+.staged.no-jambs .console-body { grid-template-columns: 1fr; }
+.staged .desk .above { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.staged .desk .above .block { flex: 1 1 auto; width: auto; }
+.staged .desk .above .knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.staged.knobs-tab .desk .above .knob-wrap { width: 100px; }
+.staged .keyboards { justify-content: center; }
+.staged .keyboards > div { max-height: 230px; }
+.staged .keyboards > div:has(.pedalboard) { max-height: 170px; }
+.staged .k-shank, .staged .k-square { min-height: 40px; padding: 2px 4px; gap: 6px; }
+.staged .k-shank .cap, .staged .k-square .cap { width: 30px; height: 30px; }
+.staged.knobs-shank .knobs, .staged.knobs-square .knobs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 6px; }
+.staged .knob-wrap { gap: 2px; }
