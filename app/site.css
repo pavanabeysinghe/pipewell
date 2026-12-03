@@ -538,3 +538,5 @@ html[data-input='touch'] .library a:hover { transform: none; box-shadow: var(--s
 .acct-actions .btn:not(.primary) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .acct-dialog .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .card button.link { font: inherit; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; padding: 0; background: none; cursor: pointer; }
+/* Phones and narrow windows: keep Sign in beside the light/dark switch, out of the scrolling page links. */
+@media (max-width: 720px) { .nav a.acct-link { position: absolute; top: 15px; right: 48px; } }
