@@ -389,6 +389,39 @@ b += R(0, 610, 720, 290, '#5a4a3e')
 b = b.replace('height="290"', 'height="900"')
 files['stralsund'] = svg(d, b0 + group(wide(b), 110, 610))
 
+# Ashton-under-Lyne Albion Church: red sandstone, a pointed arch with stained glass beside it; a Gothic Revival oak case with a tall round centre tower.
+d = lg('sand', [(0, '#a5523a'), (1, '#6e3222')]) + lg('aoak', [(0, '#8a5a2e'), (1, '#55361a')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#sand)')
+for x, c in ((30, '#2f4f8f'), (600, '#2f6f4a')):
+    b0 += P(f'M{x} 520 V200 Q{x + 45} 110 {x + 90} 200 V520z', '#2a1a12')
+    for k in range(6):
+        b0 += R(x + 8 + (k % 3) * 26, 210 + (k // 3) * 150, 22, 140, (c, '#a32a2a', '#c9a23a')[k % 3])
+b0 += P('M150 620 V250 Q360 20 570 250 V620', 'none', ' stroke="#c27a5c" stroke-width="22"')
+b = ''
+A = 'url(#aoak)'
+def atower(x, w, top, bottom, n, round_=False):
+    s = R(x, top, w, bottom - top, '#1e140c') + pipes(x + 6, bottom - 46, w - 12, n, arc(n, top + 26, top + 12) if round_ else flat(top + 18), foot=38)
+    s += R(x - 6, top, 8, bottom - top, A) + R(x + w - 2, top, 8, bottom - top, A) + R(x - 10, bottom, w + 20, 14, A)
+    if round_:
+        s += P(f'M{x - 12} {top} h{w + 24} l-{(w + 24) / 2:g} -80z', A) + f'<circle cx="{x + w / 2:g}" cy="{top - 86}" r="10" fill="#6f8a3a"/>'
+    else:
+        s += P(f'M{x - 10} {top} h{w + 20} l-{(w + 20) / 2:g} -40z', A)
+    s += f'<circle cx="{x + w / 2:g}" cy="{bottom + 22}" r="7" fill="#e9c9a0"/>'
+    return s
+b += R(196, 250, 328, 200, '#1e140c')
+for x in (266, 404):
+    b += pipes(x, 390, 50, 4, flat(292), foot=36) + P(f'M{x - 4} 284 h58 v-16 q-29 -22 -58 0z', A)
+b += atower(196, 66, 250, 440, 5) + atower(458, 66, 250, 440, 5) + atower(320, 80, 200, 450, 6, True)
+b += R(170, 470, 380, 120, A) + P('M300 590 V530 Q360 480 420 530 V590z', '#2a1a10')
+for k in range(4):
+    b += R(318, 536 + k * 12, 84, 7, '#f1e9d6')
+b += f'<circle cx="360" cy="150" r="60" fill="none" stroke="#2a2420" stroke-width="5"/>' + R(358, 0, 4, 90, '#2a2420')
+b += R(0, 610, 720, 290, '#7a4a28')
+for x in range(0, 720, 40):
+    b += P(f'M{x} 610 l20 290', 'none', ' stroke="#64391c" stroke-width="3"')
+b = b.replace('height="290"', 'height="900"')
+files['ashton'] = svg(d, b0 + group(wide(b), 90, 610))
+
 for name, s in files.items():
     open(OUT + name + '.svg', 'w').write(s)
     print(name, len(s))
