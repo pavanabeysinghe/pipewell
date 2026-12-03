@@ -364,6 +364,31 @@ b += R(0, 610, 720, 290, '#6d777c')
 b = b.replace('height="290"', 'height="900"')
 files['rotterdam'] = svg(d, b0 + group(wide(b), 100, 610))
 
+# Stralsund St. Jakobi: a red-brick Gothic hall with whitewashed ribs; a tall baroque case in cream and gold with three towers and carved crests.
+d = lg('brick', [(0, '#7a3324'), (1, '#4e1e14')]) + lg('cream', [(0, '#f1e9d6'), (1, '#cdbf9e')], 1, 0) + PIPE
+b0 = R(0, 0, 720, 900, 'url(#brick)')
+for y in range(0, 600, 22):
+    b0 += R(0, y, 720, 2, '#5f2618')
+b0 += P('M0 0 V120 Q360 -40 720 120 V0Z', '#e8e0cf') + P('M120 600 V180 M600 600 V180', 'none', ' stroke="#e8e0cf" stroke-width="18"')
+b = ''
+Cr = 'url(#cream)'
+Gl = '#c99a34'
+def stower(x, w, top, bottom, n):
+    s = R(x, top, w, bottom - top, '#2a1a12') + pipes(x + 6, bottom - 44, w - 12, n, vee(n, top + 26, top + 12), foot=36)
+    s += R(x - 6, top, 8, bottom - top, Cr) + R(x + w - 2, top, 8, bottom - top, Cr) + R(x - 10, bottom, w + 20, 14, Cr) + R(x - 10, bottom, w + 20, 3, Gl)
+    s += P(f'M{x - 10} {top} h{w + 20} c-10 -30 -{w / 2 - 6:g} -46 -{(w + 20) / 2:g} -50 c-{w / 2 - 14:g} 4 -{w / 2 - 4:g} 20 -{(w + 20) / 2:g} 50z', Cr)
+    s += f'<circle cx="{x + w / 2:g}" cy="{top - 58}" r="9" fill="{Gl}"/>' + R(x - 10, top - 3, w + 20, 4, Gl)
+    return s
+b += R(184, 220, 352, 220, '#2a1a12')
+b += pipes(252, 380, 64, 5, arc(5, 280, 266), foot=34) + pipes(404, 380, 64, 5, arc(5, 280, 266), foot=34)
+b += stower(184, 66, 236, 430, 5) + stower(470, 66, 236, 430, 5) + stower(318, 84, 176, 440, 6)
+b += P('M184 250 c-50 30 -54 110 -26 160 c8 -36 16 -54 26 -54z', Gl) + P('M536 250 c50 30 54 110 26 160 c-8 -36 -16 -54 -26 -54z', Gl)
+b += R(150, 454, 420, 26, Cr) + R(150, 454, 420, 4, Gl) + R(150, 476, 420, 4, Gl)
+b += R(268, 492, 184, 92, Cr) + R(278, 500, 164, 76, '#2a1a12') + pipes(284, 552, 152, 9, vee(9, 512, 504), foot=22) + R(260, 584, 200, 12, Cr)
+b += R(0, 610, 720, 290, '#5a4a3e')
+b = b.replace('height="290"', 'height="900"')
+files['stralsund'] = svg(d, b0 + group(wide(b), 110, 610))
+
 for name, s in files.items():
     open(OUT + name + '.svg', 'w').write(s)
     print(name, len(s))
