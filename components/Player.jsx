@@ -6,7 +6,8 @@ import { engine } from '../lib/engine';
 import { route } from '../lib/routing';
 import { DEMOS, schedule } from '../lib/demos';
 import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
-import { midiOut, PROGRAM, sounding as pitchOf } from '../lib/midiout';
+import { midiOut, channelsFor, programFor, sounding as pitchOf } from '../lib/midiout';
+import { audioOut } from '../lib/audioout';
 import Keyboard from './Keyboard';
 import Console from './Console';
 import { tap } from '../lib/tap';
@@ -76,7 +77,7 @@ export default function Player({ id }) {
   const access = useRef(null);
   const connecting = useRef(false);
   const live = useRef({});
-  const sent = useRef(new Set()); // pitches now held down on the keyboard's own speakers
+  const sent = useRef(new Map()); // "channel:pitch" now held down on the keyboard's own speakers
   const [speakers, setSpeakers] = useState({ want: false, name: '' });
 
   const update = useCallback(() => {
@@ -90,17 +91,23 @@ export default function Player({ id }) {
     if (midiOut.port()) {
       // Keyboard speakers: the drawn stops and couplers decide which pitches the keyboard plays.
       // Its Local Control is off meanwhile (lib/midiout.js), so its own keys sound only this way too.
+      // Each family of stops plays on its own channel and voice (see channelsFor in lib/midiout.js).
       engine().sync(new Map(), enclosed);
-      const want = new Set();
+      const channels = channelsFor(inst);
+      const want = new Map(); // "channel:pitch" -> [channel, pitch, velocity]
       for (const v of result.voices.values()) {
         const p = pitchOf(v.midi, v.stop.footage);
-        if (p >= 0 && p <= 127) want.add(p);
+        const ch = channels.get(programFor(inst.type, v.stop)) ?? 0;
+        if (p < 0 || p > 127) continue;
+        const vel = Math.max(30, Math.min(127, Math.round(40 + 70 * Math.min(1.2, v.stop.vol))));
+        const k = `${ch}:${p}`;
+        if (!want.has(k) || want.get(k)[2] < vel) want.set(k, [ch, p, vel]);
       }
-      for (const p of sent.current) if (!want.has(p)) midiOut.send([0x80, p, 0]);
-      for (const p of want) if (!sent.current.has(p)) midiOut.send([0x90, p, 96]);
+      for (const [k, [ch, p]] of sent.current) if (!want.has(k)) midiOut.send([0x80 | ch, p, 0]);
+      for (const [k, [ch, p, vel]] of want) if (!sent.current.has(k)) midiOut.send([0x90 | ch, p, vel]);
       sent.current = want;
     } else {
-      if (sent.current.size) { midiOut.panic(); sent.current = new Set(); }
+      if (sent.current.size) { midiOut.panic(); sent.current = new Map(); }
       engine().sync(result.voices, enclosed);
     }
     setLit(result.lit);
@@ -229,14 +236,34 @@ export default function Player({ id }) {
     };
   }, [inst, down, up, pedalDown, releaseAll, stopDemo]);
 
+  // Organ sound on the keyboard: the chosen output, kept when it was on before.
+  const [organOut, setOrganOut] = useState({ on: false, outs: [], picked: '' });
+  useEffect(() => {
+    const e = engine();
+    e.onstart = (ctx) => audioOut.attach(ctx);
+    if (e.ctx) audioOut.attach(e.ctx);
+    const changed = async () => setOrganOut({ on: audioOut.on(), picked: audioOut.picked(), outs: audioOut.on() ? await audioOut.list(false) : [] });
+    const stop = audioOut.listen(changed);
+    if (audioOut.on() && navigator.permissions?.query) {
+      // Its own voice goes off again, so its keys must reach this page to sound at all.
+      navigator.permissions.query({ name: 'midi' }).then((p) => {
+        if (p.state !== 'granted') return;
+        midiOut.hush(true);
+        if (!access.current && !connecting.current) { connecting.current = true; connectMidi().finally(() => { connecting.current = false; }); }
+      }).catch(() => {});
+    }
+    changed();
+    return stop;
+  }, []);
+
   // Keyboard speakers: reconnect if it was on before, and choose a matching voice on the keyboard.
   useEffect(() => {
     const changed = () => {
       setSpeakers({ want: midiOut.on(), name: midiOut.port() ? midiOut.name() : '', id: midiOut.port()?.id || '', outs: midiOut.outputs() });
-      if (midiOut.port()) midiOut.voice(PROGRAM[inst.type] ?? 19);
+      if (midiOut.port()) midiOut.voice(channelsFor(inst));
       // Its own sound is off now, so its keys must be heard here to sound at all.
       if (midiOut.port() && !access.current && !connecting.current) { connecting.current = true; connectMidi().finally(() => { connecting.current = false; }); }
-      sent.current = new Set();
+      sent.current = new Map();
       update();
     };
     const stop = midiOut.listen(changed);
@@ -313,7 +340,26 @@ export default function Player({ id }) {
 
   async function toggleSpeakers() {
     engine().start();
+    // From Organ sound: the keyboard's own voice stays off throughout, so it never sounds for a moment.
+    const fromOrgan = !midiOut.on() && audioOut.on();
+    if (fromOrgan) await audioOut.set(false);
     try { await midiOut.set(!midiOut.on()); } catch { setSpeakers({ want: false, name: '', failed: true }); }
+    if (fromOrgan) await midiOut.hush(false);
+  }
+
+  // Organ sound on the keyboard: this device's recorded sound goes to the keyboard's speakers (a cable
+  // to its AUX IN, or USB audio), and the keyboard's own voice is switched off so its keys play only
+  // the organ. Not at the same time as Keyboard speakers, which sends notes for its own voices.
+  async function toggleOrganSound() {
+    const e = engine();
+    e.start();
+    const on = !audioOut.on();
+    if (on) await midiOut.hush(true); // before Keyboard speakers lets go, so the keyboard's voice stays off
+    if (on && midiOut.on()) await midiOut.set(false);
+    await audioOut.set(on);
+    audioOut.attach(e.ctx);
+    if (!on) await midiOut.hush(false);
+    if (on && !access.current && midiOut.supported()) connectMidi();
   }
 
   async function connectMidi() {
@@ -579,7 +625,7 @@ export default function Player({ id }) {
             <button type="button" className={`chip ${speakers.want ? 'on' : ''}`} aria-pressed={speakers.want} onClick={toggleSpeakers}>Keyboard speakers</button>
             <span className="hint" role="status">
               {speakers.failed ? 'MIDI access was not allowed.'
-                : !speakers.want ? 'Play through a USB keyboard’s own speakers instead of this device.'
+                : !speakers.want ? 'Play the stops with a USB keyboard’s own built-in voices.'
                 : speakers.name ? `Playing through ${speakers.name}.` : 'No keyboard found. Connect one by USB.'}
             </span>
             {speakers.want && speakers.outs?.length > 1 && (
@@ -591,10 +637,27 @@ export default function Player({ id }) {
               </label>
             )}
             {speakers.want && speakers.name && (
-              <span className="hint">A short note plays when it connects. Its keys now play the drawn stops only. Silent? Turn up the keyboard’s volume and unplug headphones.</span>
+              <span className="hint">A short note plays when it connects. Its keys now play the drawn stops with the keyboard’s own voices. Silent? Turn up the keyboard’s volume and unplug headphones.</span>
             )}
           </div>
         )}
+        <div className="speakers">
+          <button type="button" className={`chip ${organOut.on ? 'on' : ''}`} aria-pressed={organOut.on} onClick={toggleOrganSound}>Organ sound on the keyboard</button>
+          {audioOut.canChoose() && organOut.on && (
+            <label className="out">
+              <span className="sr-only">Sound output</span>
+              <select value={organOut.picked} onFocus={async () => { const outs = await audioOut.list(true); setOrganOut((o) => ({ ...o, outs })); }} onChange={(e) => audioOut.choose(e.target.value)}>
+                <option value="">This device’s sound output</option>
+                {organOut.outs.map((o) => <option key={o.deviceId} value={o.deviceId}>{o.label}</option>)}
+              </select>
+            </label>
+          )}
+          <span className="hint">
+            {organOut.on
+              ? 'The recorded organ plays on the keyboard’s speakers, and its own voice is off so its keys play only the organ. Connect this device’s headphone socket to the keyboard’s AUX IN with a stereo cable (or use USB audio if the keyboard has it). Keep the USB cable in for the keys.'
+              : 'Hear the recorded organ, at full quality, on the keyboard’s speakers through its AUX IN.'}
+          </span>
+        </div>
         {midi.state !== 'on' ? <button type="button" className="chip" onClick={connectMidi}>Connect MIDI</button> : (
           <ul>
             {inst.divisions.map((d) => (
