@@ -8,6 +8,7 @@ import { DEMOS, schedule } from '../lib/demos';
 import { loadMappings, saveMappings, divisionFor, parse } from '../lib/midi';
 import { midiOut, channelsFor, programFor, sounding as pitchOf } from '../lib/midiout';
 import { audioOut } from '../lib/audioout';
+import { recorder, clock } from '../lib/recorder';
 import Keyboard from './Keyboard';
 import Console from './Console';
 import { tap } from '../lib/tap';
@@ -235,6 +236,34 @@ export default function Player({ id }) {
       window.removeEventListener('blur', blur);
     };
   }, [inst, down, up, pedalDown, releaseAll, stopDemo]);
+
+  // Record: what is heard is kept on this device and saved as a WAV file when stopped.
+  const [rec, setRec] = useState({ on: false, secs: 0, note: '' });
+  const recName = useRef('');
+  const stopRecording = useCallback(async () => {
+    const got = await recorder.stop();
+    if (got) {
+      recorder.save(got.blob, recName.current);
+      setRec({ on: false, secs: 0, note: `Saved ${clock(got.seconds)}` });
+    } else setRec({ on: false, secs: 0, note: 'Nothing played' });
+    setTimeout(() => setRec((r) => (r.on ? r : { ...r, note: '' })), 4000);
+  }, []);
+  const toggleRecording = async () => {
+    if (recorder.active()) return stopRecording();
+    const e = engine();
+    e.start();
+    const d = new Date(), two = (n) => String(n).padStart(2, '0');
+    recName.current = `${inst.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w .,()'-]+/g, ' ').trim()} ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}.wav`;
+    setRec({ on: true, secs: 0, note: '' });
+    await recorder.start(e.ctx, e.out, () => stopRecording());
+  };
+  useEffect(() => {
+    if (!rec.on) return undefined;
+    const t = setInterval(() => setRec((r) => (r.on ? { ...r, secs: recorder.seconds() } : r)), 500);
+    return () => clearInterval(t);
+  }, [rec.on]);
+  // Leaving the organ while recording still saves what was played.
+  useEffect(() => () => { if (recorder.active()) stopRecording(); }, [stopRecording]);
 
   // Organ sound on the keyboard: the chosen output, kept when it was on before.
   const [organOut, setOrganOut] = useState({ on: false, outs: [], picked: '' });
@@ -483,6 +512,9 @@ export default function Player({ id }) {
           title="Your lowest note also plays the pedal" {...tap(() => setAutoPedal((v) => !v))}>Auto pedal</button>}
         {inst.sustain && <button type="button" className="chip" onPointerDown={() => pedalDown(true)} onPointerUp={() => pedalDown(false)}
           onPointerLeave={() => pedalDown(false)} onPointerCancel={() => pedalDown(false)} onContextMenu={(e) => e.preventDefault()}>Sustain (hold, or Space)</button>}
+        {recorder.supported() && <button type="button" className={`chip rec ${rec.on ? 'on' : ''}`} aria-pressed={rec.on}
+          title={rec.on ? 'Stop and save the recording' : 'Record what you play as a WAV file on this device. Nothing is uploaded.'}
+          {...tap(toggleRecording)}><span className="dot" aria-hidden="true" />{rec.on ? `Stop ${clock(rec.secs)}` : rec.note || 'Record'}</button>}
     </>
   );
   const keyboards = (
