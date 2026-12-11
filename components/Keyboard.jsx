@@ -1,12 +1,17 @@
 'use client';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const NONE = {};
 
 // An on-screen keyboard. Mouse and touch can slide across keys.
-export default function Keyboard({ division, lit, onDown, onUp }) {
+// lit: { now: { divisionId: { midi: kind } }, subs } from the player, read here so only the keys redraw.
+export default function Keyboard({ division, lit: store, onDown, onUp }) {
   const [low, high] = division.range;
+  const subscribe = useCallback((f) => { store.subs.add(f); return () => store.subs.delete(f); }, [store]);
+  const read = () => store.now[division.id] || NONE;
+  const lit = useSyncExternalStore(subscribe, read, read);
   const pointers = useRef(new Map());
   const scroller = useRef(null);
 

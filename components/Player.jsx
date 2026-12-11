@@ -63,7 +63,8 @@ export default function Player({ id }) {
   const [memories, setMemories] = useState(saved.memories || {});
   const [setting, setSetting] = useState(false);
   const [active, setActive] = useState('');
-  const [lit, setLit] = useState({});
+  // Key colours live outside React state, so a key press redraws only the keys, not the whole page.
+  const lit = useRef({ now: {}, subs: new Set() }).current;
   const [playing, setPlaying] = useState(null);
   const [midi, setMidi] = useState({ state: 'off', inputs: [] });
   const [mapping, setMapping] = useState(() => loadMappings()[inst.id] || {});
@@ -111,8 +112,9 @@ export default function Player({ id }) {
       if (sent.current.size) { midiOut.panic(); sent.current = new Map(); }
       engine().sync(result.voices, enclosed);
     }
-    setLit(result.lit);
-  }, [inst]);
+    lit.now = result.lit;
+    lit.subs.forEach((f) => f());
+  }, [inst, lit]);
 
   const down = useCallback((division, note) => {
     engine().start();
@@ -532,7 +534,7 @@ export default function Player({ id }) {
                 </label>
               )}
             </h3>
-            <Keyboard division={d} lit={lit[d.id] || {}} onDown={down} onUp={up} />
+            <Keyboard division={d} lit={lit} onDown={down} onUp={up} />
           </div>
         ))}
       <p className="hint">
